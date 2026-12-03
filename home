@@ -1,1 +1,1238 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MockInsight - แพลตฟอร์มจับเวลาสอบและวิเคราะห์ผลข้อสอบ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        /* Gradient ธีมสี #DEFDFF กับสีขาว */
+        .hero-gradient {
+            background: linear-gradient(135deg, #DEFDFF 0%, #ffffff 50%, #f4feff 100%);
+        }
+        .card-gradient {
+            background: linear-gradient(145deg, rgba(222, 253, 255, 0.4) 0%, rgba(255, 255, 255, 0.9) 100%);
+        }
+        /* แอนิเมชันแบบ Rise ตอนเลื่อนหน้าจอ */
+        .reveal-rise {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-rise.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        .delay-400 { transition-delay: 400ms; }
 
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(222, 253, 255, 0.8);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-slate-900">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                
+                <!-- โลโก้และชื่อเว็บไซต์ด้านซ้าย -->
+                <a href="#home" onclick="exitPortalToHome()" class="flex items-center gap-2.5 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                        <i data-lucide="timer" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                            Mock<span class="text-sky-600">Insight</span>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- เมนูด้านขวา: Home, Login, Sign Up ชิดขวา -->
+                <nav class="flex items-center gap-3 sm:gap-6 ml-auto">
+                    <a href="#home" onclick="exitPortalToHome()" class="text-sm sm:text-base font-medium text-slate-700 hover:text-sky-600 transition-colors px-2 py-1.5 rounded-lg hover:bg-cyan-50/80">
+                        Home
+                    </a>
+                    <button onclick="openLoginModal('student')" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-sm sm:text-base font-semibold text-slate-800 bg-white/90 hover:bg-[#DEFDFF]/80 border border-cyan-300 shadow-xs transition-all cursor-pointer active:scale-95">
+                        <i data-lucide="log-in" class="w-4 h-4 text-sky-600"></i>
+                        <span>Login</span>
+                    </button>
+                    <button onclick="openSignUpModal()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md shadow-sky-500/20 transition-all cursor-pointer active:scale-95">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Sign Up</span>
+                    </button>
+                </nav>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== PORTAL VIEWS (แสดงเมื่อ Login สำเร็จแยกตาม Role) ==================== -->
+    <!-- 1. STUDENT PORTAL -->
+    <section id="student-portal" class="hidden min-h-[calc(100vh-140px)] pt-28 pb-16 sm:pt-36 sm:pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-9 border border-cyan-200 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-cyan-100">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#DEFDFF] to-sky-300 flex items-center justify-center border border-white shadow-sm">
+                            <i data-lucide="graduation-cap" class="w-6 h-6 text-sky-900"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DEFDFF] text-sky-800 border border-cyan-200">Student Portal</span>
+                                <span id="student-auth-method" class="text-xs text-slate-400"></span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                                ยินดีต้อนรับนักเรียน: <span id="student-user-display" class="text-sky-600"></span>
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="goToPlaygroundFromPortal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-sm cursor-pointer">
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                            <span>เริ่มทำข้อสอบจับเวลา</span>
+                        </button>
+                        <button onclick="logoutUser()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#DEFDFF]/80 to-white border border-cyan-100">
+                        <div class="flex items-center justify-between text-sm text-slate-600 mb-2">
+                            <span>ชุดข้อสอบที่ทำสำเร็จ</span>
+                            <i data-lucide="file-check-2" class="w-4 h-4 text-sky-600"></i>
+                        </div>
+                        <div class="text-3xl font-extrabold text-slate-900">12 <span class="text-sm font-normal text-slate-500">ชุด</span></div>
+                        <p class="text-xs text-emerald-600 mt-1.5 font-medium">+3 ชุดในสัปดาห์นี้</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#DEFDFF]/80 to-white border border-cyan-100">
+                        <div class="flex items-center justify-between text-sm text-slate-600 mb-2">
+                            <span>ความแม่นยำเฉลี่ยของฉัน</span>
+                            <i data-lucide="target" class="w-4 h-4 text-cyan-600"></i>
+                        </div>
+                        <div class="text-3xl font-extrabold text-slate-900">81.4%</div>
+                        <p class="text-xs text-sky-700 mt-1.5 font-medium">โดดเด่นในหมวด: ภาษาอังกฤษ</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#DEFDFF]/80 to-white border border-cyan-100">
+                        <div class="flex items-center justify-between text-sm text-slate-600 mb-2">
+                            <span>สปีดเฉลี่ยการทำข้อสอบ</span>
+                            <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+                        </div>
+                        <div class="text-3xl font-extrabold text-slate-900">54 <span class="text-sm font-normal text-slate-500">วินาที/ข้อ</span></div>
+                        <p class="text-xs text-slate-600 mt-1.5">ประหยัดเวลาสอบรวมได้ 8 นาที</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. DEVELOPER CONSOLE -->
+    <section id="developer-portal" class="hidden min-h-[calc(100vh-140px)] pt-28 pb-16 sm:pt-36 sm:pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-9 border border-cyan-200 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-cyan-100">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-800 to-sky-900 flex items-center justify-center border border-cyan-200 shadow-sm">
+                            <i data-lucide="terminal" class="w-6 h-6 text-[#DEFDFF]"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-[#DEFDFF]">Developer Console</span>
+                                <span id="dev-auth-method" class="text-xs text-slate-400"></span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                                พื้นที่ผู้พัฒนา: <span id="dev-user-display" class="text-sky-700"></span>
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="exitPortalToHome()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white hover:bg-[#DEFDFF]/60 border border-cyan-200 cursor-pointer">
+                            <i data-lucide="eye" class="w-4 h-4 text-sky-600"></i>
+                            <span>ดูหน้าเว็บหลัก</span>
+                        </button>
+                        <button onclick="logoutUser()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#DEFDFF]/80 to-white border border-cyan-100">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                            <span>ชุดข้อสอบในระบบ (Exam Sets)</span>
+                            <i data-lucide="database" class="w-4 h-4 text-sky-600"></i>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">48 ชุด</div>
+                        <span class="text-[11px] text-emerald-600 font-medium">● API Status: Healthy (99.9%)</span>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#DEFDFF]/80 to-white border border-cyan-100">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                            <span>ผู้เข้าสอบทั้งหมด (Active Users)</span>
+                            <i data-lucide="users" class="w-4 h-4 text-cyan-600"></i>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">3,420 คน</div>
+                        <span class="text-[11px] text-sky-700 font-medium">กำลังจับเวลาสอบตอนนี้ 128 คน</span>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#DEFDFF]/80 to-white border border-cyan-100">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                            <span>ข้อสอบที่คนทำผิดสูงสุด</span>
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
+                        </div>
+                        <div class="text-lg font-bold text-slate-900 truncate">อนุกรมซ้อน &amp; ตรรกศาสตร์</div>
+                        <span class="text-[11px] text-amber-600 font-medium">อัตราตอบถูกเฉลี่ย 41.2%</span>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-[#DEFDFF]/80 to-white border border-cyan-100">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                            <span>Timer Engine Latency</span>
+                            <i data-lucide="cpu" class="w-4 h-4 text-emerald-600"></i>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">12 ms</div>
+                        <span class="text-[11px] text-slate-500">ความแม่นยำระดับ 0.1 วินาที</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== HERO SECTION & MAIN CONTENT ==================== -->
+    <main id="home">
+        <!-- Hero Section -->
+        <section class="hero-gradient pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28 relative overflow-hidden">
+            <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#DEFDFF] blur-3xl opacity-80 pointer-events-none"></div>
+            <div class="absolute top-1/2 -right-24 w-80 h-80 rounded-full bg-cyan-100/70 blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                    
+                    <div class="lg:col-span-6 text-center lg:text-left reveal-rise">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-cyan-200 shadow-sm mb-6">
+                            <span class="w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
+                            <span class="text-xs sm:text-sm font-medium text-sky-700">
+                                ยกระดับการเตรียมสอบด้วยข้อมูลเชิงลึก
+                            </span>
+                        </div>
+
+                        <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-slate-900 leading-[1.2] tracking-tight mb-6">
+                            จับเวลาสอบเสมือนจริง <br class="hidden sm:inline">
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-cyan-500">
+                                วิเคราะห์จุดอ่อนแม่นยำ
+                            </span>
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
+                            <strong class="text-slate-800">MockInsight</strong> ช่วยให้คุณฝึกบริหารเวลาในห้องสอบได้อย่างมืออาชีพ พร้อมระบบวิเคราะห์สถิติรายข้อ ระบุบทที่ต้องทบทวน และคำนวณความเร็วในการทำข้อสอบแต่ละข้อให้คุณเห็นพัฒนาการอย่างชัดเจน
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                            <a href="#interactive-demo" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl text-base font-semibold text-white bg-slate-900 hover:bg-sky-700 shadow-lg shadow-slate-900/15 hover:shadow-sky-600/25 transform hover:-translate-y-0.5 transition-all">
+                                <i data-lucide="play-circle" class="w-5 h-5 text-cyan-300"></i>
+                                <span>เริ่มทดลองทำข้อสอบ</span>
+                            </a>
+                            <a href="#features" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-base font-semibold text-slate-700 bg-white/90 hover:bg-white border border-cyan-200 shadow-sm hover:shadow-md transform hover:-translate-y-0.5 transition-all">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5 text-sky-600"></i>
+                                <span>ดูฟีเจอร์หลัก</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 reveal-rise delay-200">
+                        <div class="relative mx-auto max-w-lg lg:max-w-none">
+                            <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-2xl shadow-cyan-900/10 border border-cyan-100 animate-float">
+                                <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                                        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                        <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                                        <span class="ml-2 text-xs font-medium text-slate-400">Mock Exam Analytics Report</span>
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#DEFDFF] text-sky-800">
+                                        ความพร้อมสอบ: 84%
+                                    </span>
+                                </div>
+
+                                <div class="rounded-2xl bg-gradient-to-r from-[#DEFDFF] to-white p-5 border border-cyan-200/80 mb-5 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs font-medium text-sky-700 uppercase tracking-wider">คะแนนรวมเฉลี่ย</p>
+                                        <p class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">78.5 <span class="text-sm font-normal text-slate-500">/ 100</span></p>
+                                        <p class="text-xs text-emerald-600 mt-1 font-medium">↑ เพิ่มขึ้น +12.4% จากครั้งก่อน</p>
+                                    </div>
+                                    <div class="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-sky-600 border border-cyan-100">
+                                        <i data-lucide="award" class="w-7 h-7"></i>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="font-semibold text-slate-800">สถิติความเร็วและการวิเคราะห์รายพาร์ท</span>
+                                        <span class="text-sky-600 font-bold">1.15 นาที/ข้อ</span>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1.5">
+                                            <span class="font-medium text-slate-600">การวิเคราะห์เชิงตรรกะ</span>
+                                            <span class="font-bold text-emerald-600">ยอดเยี่ยม</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full" style="width: 88%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1.5">
+                                            <span class="font-medium text-slate-600">ความเข้าใจภาษาอังกฤษ</span>
+                                            <span class="font-bold text-sky-600">ปานกลาง</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-sky-500 to-cyan-400 rounded-full" style="width: 74%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="py-20 sm:py-28 relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16 reveal-rise">
+                    <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-[#DEFDFF] text-sky-800 mb-3">
+                        ทำไมต้อง MockInsight?
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-4">
+                        เครื่องมือครบวงจรสำหรับคนเตรียมสอบจริงจัง
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg">
+                        ไม่ใช่แค่การจับเวลานับถอยหลัง แต่เราเก็บทุกสถิติสำคัญเพื่อเปลี่ยนการฝึกทำข้อสอบให้กลายเป็นกลยุทธ์พิชิตคะแนนสูงสุด
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+                    <div class="reveal-rise delay-100 card-gradient rounded-3xl p-7 border border-cyan-100 shadow-lg shadow-cyan-900/5 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1.5 transition-all duration-300 group">
+                        <div class="w-14 h-14 rounded-2xl bg-[#DEFDFF] text-sky-600 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition-all">
+                            <i data-lucide="alarm-clock" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">จับเวลาเสมือนสนามจริง</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ตั้งค่าเวลาตามโครงสร้างข้อสอบจริง พร้อมระบบแจ้งเตือนช่วงเวลาสำคัญ ลดอาการตื่นสนามและบริหารเวลาได้ทันทุกข้อ
+                        </p>
+                    </div>
+
+                    <div class="reveal-rise delay-200 card-gradient rounded-3xl p-7 border border-cyan-100 shadow-lg shadow-cyan-900/5 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1.5 transition-all duration-300 group">
+                        <div class="w-14 h-14 rounded-2xl bg-[#DEFDFF] text-sky-600 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition-all">
+                            <i data-lucide="gauge" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">วิเคราะห์เวลาที่ใช้ต่อข้อ</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            รู้ทันทีว่าข้อไหนใช้เวลานานเกินไป เปรียบเทียบเวลาเฉลี่ยต่อข้อเพื่อปรับจังหวะการทำข้อสอบให้ลงตัว
+                        </p>
+                    </div>
+
+                    <div class="reveal-rise delay-300 card-gradient rounded-3xl p-7 border border-cyan-100 shadow-lg shadow-cyan-900/5 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1.5 transition-all duration-300 group">
+                        <div class="w-14 h-14 rounded-2xl bg-[#DEFDFF] text-sky-600 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition-all">
+                            <i data-lucide="pie-chart" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">เจาะลึกจุดแข็งและจุดอ่อน</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            แยกวิเคราะห์คะแนนตามรายบทและหัวข้ออย่างละเอียด ช่วยให้คุณโฟกัสการอ่านหนังสือได้ตรงจุด ไม่เสียเวลาอ่านหว่าน
+                        </p>
+                    </div>
+
+                    <div class="reveal-rise delay-400 card-gradient rounded-3xl p-7 border border-cyan-100 shadow-lg shadow-cyan-900/5 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1.5 transition-all duration-300 group">
+                        <div class="w-14 h-14 rounded-2xl bg-[#DEFDFF] text-sky-600 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition-all">
+                            <i data-lucide="line-chart" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">กราฟติดตามพัฒนาการ</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            บันทึกประวัติการทำ Mock Exam ทุกครั้งเป็นกราฟแนวโน้ม เห็นคะแนนและความแม่นยำที่เติบโตขึ้นอย่างเป็นรูปธรรม
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Mini-Exam Playground -->
+        <section id="interactive-demo" class="py-20 sm:py-24 bg-gradient-to-b from-white via-[#DEFDFF]/50 to-white">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div class="text-center max-w-2xl mx-auto mb-12 reveal-rise">
+                    <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-cyan-200 text-sky-700 mb-3 shadow-sm">
+                        Interactive Mini-Exam
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+                        ทดลองทำข้อสอบจริงและจับเวลาแยกข้อ
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base">
+                        ลองเลือกคำตอบ <strong>ก, ข, ค, ง</strong> ทั้ง 4 ข้อ ระบบจะจับเวลาแยกข้อ ตรวจคำตอบ และประเมินพฤติกรรมให้คุณทันที
+                    </p>
+                </div>
+
+                <div class="reveal-rise bg-white rounded-3xl shadow-xl shadow-cyan-900/10 border border-cyan-100 overflow-hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-12">
+                        
+                        <div class="lg:col-span-6 p-6 sm:p-9 bg-gradient-to-br from-[#DEFDFF]/75 via-white to-[#F4FEFF] border-b lg:border-b-0 lg:border-r border-cyan-100 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-5">
+                                    <span id="q-progress-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-white text-sky-700 border border-cyan-200 shadow-2xs">
+                                        ข้อที่ 1 จาก 4
+                                    </span>
+                                    <span id="demo-status" class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-slate-400"></span> พร้อมเริ่มจับเวลา
+                                    </span>
+                                </div>
+
+                                <div class="bg-white rounded-2xl p-4 sm:p-5 text-center shadow-sm border border-cyan-100 mb-5">
+                                    <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                                        <span>เวลาข้อนี้: <strong id="current-q-timer" class="text-sky-600 font-mono">00.0 วิ</strong></span>
+                                        <span>เวลารวมทั้งหมด</span>
+                                    </div>
+                                    <div id="demo-timer" class="text-3xl sm:text-4xl font-extrabold font-mono text-slate-900 tracking-wider my-0.5">
+                                        00:00.0
+                                    </div>
+                                    <p id="q-category-label" class="text-xs font-medium text-cyan-700 mt-1">
+                                        หมวด: คณิตศาสตร์และตรรกะ
+                                    </p>
+                                </div>
+
+                                <div id="quiz-box" class="bg-white/95 rounded-2xl p-5 border border-cyan-100 shadow-sm mb-6">
+                                    <p id="question-text" class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed mb-4"></p>
+                                    <div id="options-container" class="space-y-2.5"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3">
+                                <button id="btn-start-timer" onclick="toggleDemoTimer()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-cyan-200 hover:bg-[#DEFDFF]/60 transition-all cursor-pointer">
+                                    <i data-lucide="play" class="w-4 h-4 text-sky-600"></i>
+                                    <span id="btn-start-text">เริ่มจับเวลา</span>
+                                </button>
+                                <button id="btn-submit-answer" onclick="submitCurrentAnswer()" disabled class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-sky-500/20 transition-all cursor-pointer">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span id="btn-submit-text">ส่งคำตอบข้อนี้</span>
+                                </button>
+                                <button onclick="resetMiniExam()" class="px-4 py-3 rounded-xl text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-all cursor-pointer" title="ทำใหม่">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-6 sm:p-9 flex flex-col justify-between bg-white">
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                        <i data-lucide="bar-chart-2" class="w-5 h-5 text-sky-600"></i>
+                                        <span>ผลวิเคราะห์การสอบ (Real-Time Insight)</span>
+                                    </h3>
+                                    <div class="flex items-center gap-2">
+                                        <span id="score-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#DEFDFF] text-sky-800">
+                                            คะแนน: 0/4 (0%)
+                                        </span>
+                                        <span id="avg-time-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                                            เฉลี่ย: 0.0 วิ/ข้อ
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div id="final-summary-card" class="hidden mb-4 p-4 rounded-2xl bg-gradient-to-r from-[#DEFDFF] to-cyan-50 border border-cyan-200">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm font-bold text-slate-900">สรุปผลคะแนนการทดสอบ</span>
+                                        <button onclick="resetMiniExam()" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-white px-3 py-1.5 rounded-lg border border-cyan-200 hover:bg-sky-50 transition-colors cursor-pointer">
+                                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> ทำอีกครั้ง
+                                        </button>
+                                    </div>
+                                    <div id="final-metrics-grid" class="grid grid-cols-3 gap-2 text-center mt-2"></div>
+                                </div>
+
+                                <div id="lap-list" class="space-y-3 min-h-[260px] max-h-[370px] overflow-y-auto pr-1">
+                                    <div class="text-center py-14 px-4 rounded-2xl border border-dashed border-cyan-200 bg-[#F4FEFF]">
+                                        <i data-lucide="mouse-pointer-click" class="w-9 h-9 text-cyan-500 mx-auto mb-2.5"></i>
+                                        <p class="text-sm font-semibold text-slate-700">คลิกเลือกคำตอบ ก, ข, ค หรือ ง ทางด้านซ้าย</p>
+                                        <p class="text-xs text-slate-500 mt-1">ระบบจะเริ่มจับเวลาอัตโนมัติ ตรวจเฉลย และวิเคราะห์ความเร็วทันที</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 p-4 rounded-2xl bg-[#DEFDFF]/65 border border-cyan-200/80 flex items-start gap-3">
+                                <i data-lucide="lightbulb" class="w-5 h-5 text-sky-600 shrink-0 mt-0.5"></i>
+                                <p id="insight-summary-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    <strong>คำแนะนำจาก MockInsight:</strong> ลองตอบคำถามให้ครบทั้ง 4 ข้อ เพื่อดูการวิเคราะห์จุดแข็ง จุดอ่อน และความเร็วเฉลี่ยของคุณ
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-cyan-100 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-sky-600 flex items-center justify-center text-white">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                </div>
+                <span class="text-lg font-extrabold text-slate-900">Mock<span class="text-sky-600">Insight</span></span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 text-center">
+                © 2026 MockInsight. แพลตฟอร์มจับเวลาทำข้อสอบและวิเคราะห์ผลคะแนนอัจฉริยะ
+            </p>
+            <div class="flex items-center gap-5 text-xs sm:text-sm font-medium text-slate-600">
+                <a href="#home" onclick="exitPortalToHome()" class="hover:text-sky-600 transition-colors">Home</a>
+                <button onclick="openLoginModal('student')" class="hover:text-sky-600 transition-colors cursor-pointer">Login</button>
+                <button onclick="openSignUpModal()" class="hover:text-sky-600 transition-colors cursor-pointer">Sign Up</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== LOGIN MODAL (STUDENT & DEVELOPER) ==================== -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-cyan-100 relative transform transition-all scale-95 opacity-0" id="login-modal-content">
+            
+            <button onclick="closeLoginModal()" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="text-center mb-5">
+                <div id="login-role-icon-box" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#DEFDFF] to-cyan-200 flex items-center justify-center mx-auto mb-3 border border-cyan-200 transition-all">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 text-sky-700"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">เข้าสู่ระบบ MockInsight</h3>
+                <p id="login-role-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">
+                    เข้าสู่ระบบด้วย Username สำหรับนักเรียน หรือ Email สำหรับ Developer
+                </p>
+            </div>
+
+            <!-- แท็บสลับ 2 ประเภท: 1) Student และ 2) Developer -->
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#F0FDFF] border border-cyan-200/80 mb-5">
+                <button type="button" id="tab-student" onclick="switchLoginRole('student')"
+                    class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-xs border border-cyan-200/70 transition-all cursor-pointer">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                    <span>1) Student</span>
+                </button>
+                <button type="button" id="tab-developer" onclick="switchLoginRole('developer')"
+                    class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                    <span>2) Developer</span>
+                </button>
+            </div>
+
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+                <div>
+                    <label id="login-id-label" for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username)</label>
+                    <input id="login-username" type="text" required placeholder="somchai123"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-[#DEFDFF] outline-none text-sm transition-all">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+                    <input id="login-password" type="password" required placeholder="••••••••"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-[#DEFDFF] outline-none text-sm transition-all">
+                </div>
+
+                <div id="login-feedback" class="hidden p-3 rounded-xl text-xs font-medium text-center"></div>
+
+                <button type="submit" id="login-submit-btn"
+                    class="w-full py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md shadow-sky-500/20 transition-all cursor-pointer">
+                    เข้าสู่ระบบในฐานะ Student
+                </button>
+            </form>
+
+            <div id="gmail-login-wrapper">
+                <div class="relative my-4 flex items-center justify-center">
+                    <div class="border-t border-slate-200 w-full"></div>
+                    <span class="bg-white px-3 text-xs font-medium text-slate-400">หรือ</span>
+                    <div class="border-t border-slate-200 w-full"></div>
+                </div>
+
+                <button type="button" onclick="handleGmailLogin()"
+                    class="w-full py-3 px-4 rounded-xl font-semibold text-sm text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 hover:border-cyan-300 shadow-2xs flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-[0.99]">
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                        <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.93 0 10.48s.37 3.01 1.02 4.3l4.01-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+                    </svg>
+                    <span id="gmail-btn-text">Continue with Gmail (Student)</span>
+                </button>
+            </div>
+
+            <p class="text-center text-xs text-slate-500 mt-4">
+                ยังไม่มีบัญชีนักเรียนใช่ไหม?
+                <button type="button" onclick="closeLoginModal(); openSignUpModal();" class="font-bold text-sky-600 hover:underline cursor-pointer">
+                    สมัครสมาชิกนักเรียน (Sign Up)
+                </button>
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== SIGN UP MODAL (STUDENT ONLY) ==================== -->
+    <div id="signup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-cyan-100 relative transform transition-all scale-95 opacity-0" id="signup-modal-content">
+            <button onclick="closeSignUpModal()" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#DEFDFF] to-cyan-200 flex items-center justify-center mx-auto mb-2 border border-cyan-200">
+                    <i data-lucide="user-plus" class="w-6 h-6 text-sky-700"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">สมัครสมาชิกนักเรียน (Student Sign Up)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">กรอกข้อมูลเพื่อสร้างบัญชีใหม่และบันทึกลงในไฟล์ student_login_info</p>
+            </div>
+
+            <form onsubmit="handleSignUpSubmit(event)" class="space-y-3">
+                <div>
+                    <label for="reg-fullname" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ - นามสกุล</label>
+                    <input id="reg-fullname" type="text" required placeholder="เด็กชายสมชาย เรียนดี"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-[#DEFDFF] outline-none text-sm">
+                </div>
+
+                <div>
+                    <label for="reg-level" class="block text-xs font-semibold text-slate-700 mb-1">ระดับชั้น</label>
+                    <select id="reg-level" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-[#DEFDFF] outline-none text-sm bg-white">
+                        <option value="" disabled selected>-- เลือกระดับชั้น --</option>
+                        <option value="ประถมปลาย">ประถมปลาย</option>
+                        <option value="มัธยมต้น">มัธยมต้น</option>
+                        <option value="มัธยมปลาย">มัธยมปลาย</option>
+                        <option value="มหาวิทยาลัย">มหาวิทยาลัย</option>
+                        <option value="ไม่ประสงค์">ไม่ประสงค์</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                        <input id="reg-username" type="text" required placeholder="somchai_s"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-[#DEFDFF] outline-none text-sm">
+                    </div>
+                    <div>
+                        <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                        <input id="reg-password" type="password" required placeholder="••••••••"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-[#DEFDFF] outline-none text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                    <input id="reg-email" type="email" required placeholder="somchai@example.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-[#DEFDFF] outline-none text-sm">
+                </div>
+
+                <div id="signup-feedback" class="hidden p-2.5 rounded-xl text-xs font-medium text-center"></div>
+
+                <button type="submit"
+                    class="w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md shadow-sky-500/20 transition-all cursor-pointer">
+                    ยืนยันการสมัครสมาชิก
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+
+        // 1. Scroll Rise Animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const revealElements = document.querySelectorAll('.reveal-rise');
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                root: null,
+                threshold: 0.12,
+                rootMargin: '0px 0px -40px 0px'
+            });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+        });
+
+        // 2. Login & Sign Up Modals & student_login_info (CSV Simulation)
+        let selectedLoginRole = 'student';
+        const loginModal = document.getElementById('login-modal');
+        const loginModalContent = document.getElementById('login-modal-content');
+        const signupModal = document.getElementById('signup-modal');
+        const signupModalContent = document.getElementById('signup-modal-content');
+
+        // จำลองข้อมูลตั้งต้นในรูปแบบอาเรย์ที่เทียบเท่าแถวข้อมูลใน CSV
+        // บรรทัดที่ 1 (Header): Fullname, Level, Username, Password, Email
+        let student_login_info_csv = [
+            { fullname: "สมชาย ใจดี", level: "มัธยมปลาย", username: "somchai123", password: "password123", email: "somchai@mockinsight.com" },
+            { fullname: "สมหญิง รักเรียน", level: "มหาวิทยาลัย", username: "somying_r", password: "123", email: "somying@mockinsight.com" }
+        ];
+
+        // ฟังก์ชันจำลองการ append ข้อมูลใหม่ต่อท้ายไฟล์ .csv
+        function appendToStudentCsv(newRecord) {
+            // ทำการ Append ข้อมูลแถวใหม่ต่อท้ายอาเรย์ (จำลองการเขียนต่อท้ายไฟล์ CSV)
+            student_login_info_csv.push(newRecord);
+
+            // แปลงข้อมูลทั้งหมดกลับเป็นข้อความรูปแบบ CSV เพื่อตรวจสอบโครงสร้าง
+            const csvHeader = "Fullname,Level,Username,Password,Email\n";
+            const csvRows = student_login_info_csv.map(r => `"${r.fullname}","${r.level}","${r.username}","${r.password}","${r.email}"`).join("\n");
+            const virtualCsvFileContent = csvHeader + csvRows;
+
+            console.log("--- [student_login_info.csv APPEND SUCCESS] ---");
+            console.log(virtualCsvFileContent);
+        }
+
+        function openLoginModal(role = 'student') {
+            switchLoginRole(role);
+            loginModal.classList.remove('hidden');
+            loginModal.classList.add('flex');
+            setTimeout(() => {
+                loginModalContent.classList.remove('scale-95', 'opacity-0');
+                loginModalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeLoginModal() {
+            loginModalContent.classList.remove('scale-100', 'opacity-100');
+            loginModalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                loginModal.classList.add('hidden');
+                loginModal.classList.remove('flex');
+                document.getElementById('login-feedback').classList.add('hidden');
+            }, 200);
+        }
+
+        function openSignUpModal() {
+            signupModal.classList.remove('hidden');
+            signupModal.classList.add('flex');
+            setTimeout(() => {
+                signupModalContent.classList.remove('scale-95', 'opacity-0');
+                signupModalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeSignUpModal() {
+            signupModalContent.classList.remove('scale-100', 'opacity-100');
+            signupModalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                signupModal.classList.add('hidden');
+                signupModal.classList.remove('flex');
+                document.getElementById('signup-feedback').classList.add('hidden');
+            }, 200);
+        }
+
+        loginModal.addEventListener('click', (e) => {
+            if (e.target === loginModal) closeLoginModal();
+        });
+        signupModal.addEventListener('click', (e) => {
+            if (e.target === signupModal) closeSignUpModal();
+        });
+
+        function switchLoginRole(role) {
+            selectedLoginRole = role;
+            const tabStudent = document.getElementById('tab-student');
+            const tabDev = document.getElementById('tab-developer');
+            const iconBox = document.getElementById('login-role-icon-box');
+            const subtitle = document.getElementById('login-role-subtitle');
+            const loginIdLabel = document.getElementById('login-id-label');
+            const loginInput = document.getElementById('login-username');
+            const submitBtn = document.getElementById('login-submit-btn');
+            const gmailWrapper = document.getElementById('gmail-login-wrapper');
+
+            if (role === 'student') {
+                tabStudent.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-xs border border-cyan-200/70 transition-all cursor-pointer";
+                tabDev.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+                iconBox.className = "w-12 h-12 rounded-2xl bg-gradient-to-br from-[#DEFDFF] to-cyan-200 flex items-center justify-center mx-auto mb-3 border border-cyan-200 transition-all";
+                iconBox.innerHTML = '<i data-lucide="graduation-cap" class="w-6 h-6 text-sky-700"></i>';
+                subtitle.textContent = "เข้าสู่ระบบด้วย Username สำหรับนักเรียน";
+                loginIdLabel.textContent = "ชื่อผู้ใช้งาน (Username)";
+                loginInput.placeholder = "somchai123";
+                submitBtn.textContent = "เข้าสู่ระบบในฐานะ Student";
+                submitBtn.className = "w-full py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md shadow-sky-500/20 transition-all cursor-pointer";
+                gmailWrapper.style.display = "block";
+            } else {
+                tabDev.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs border border-cyan-200/70 transition-all cursor-pointer";
+                tabStudent.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+                iconBox.className = "w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-800 to-sky-900 flex items-center justify-center mx-auto mb-3 border border-cyan-200 transition-all";
+                iconBox.innerHTML = '<i data-lucide="code-2" class="w-6 h-6 text-[#DEFDFF]"></i>';
+                subtitle.textContent = "เข้าสู่ระบบสำหรับผู้พัฒนา (ใช้ Email และ Password)";
+                loginIdLabel.textContent = "อีเมลผู้พัฒนา (Email)";
+                loginInput.placeholder = "dev@mockinsight.com";
+                submitBtn.textContent = "เข้าสู่ระบบในฐานะ Developer";
+                submitBtn.className = "w-full py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-slate-800 to-sky-800 hover:from-slate-900 hover:to-sky-900 shadow-md shadow-slate-800/20 transition-all cursor-pointer";
+                gmailWrapper.style.display = "none";
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function handleSignUpSubmit(event) {
+            event.preventDefault();
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const level = document.getElementById('reg-level').value;
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const email = document.getElementById('reg-email').value.trim();
+            const feedback = document.getElementById('signup-feedback');
+
+            // ตรวจสอบว่า Username ซ้ำในไฟล์ CSV หรือไม่
+            const exists = student_login_info_csv.some(item => item.username === username);
+            if (exists) {
+                feedback.textContent = "Username นี้ถูกใช้งานแล้วในไฟล์ student_login_info.csv กรุณาใช้ชื่ออื่น";
+                feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            // ทำการ Append ข้อมูลใหม่ลงในฐานข้อมูล CSV จำลอง
+            appendToStudentCsv({ fullname, level, username, password, email });
+
+            feedback.textContent = "สมัครสมาชิกสำเร็จ! บันทึกข้อมูลลง student_login_info.csv แล้ว";
+            feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-emerald-50 border border-emerald-200 text-emerald-700";
+            feedback.classList.remove('hidden');
+
+            setTimeout(() => {
+                closeSignUpModal();
+                document.getElementById('reg-fullname').value = '';
+                document.getElementById('reg-username').value = '';
+                document.getElementById('reg-password').value = '';
+                document.getElementById('reg-email').value = '';
+                document.getElementById('reg-level').selectedIndex = 0;
+                openLoginModal('student');
+                document.getElementById('login-username').value = username;
+            }, 1000);
+        }
+
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            const inputId = document.getElementById('login-username').value.trim();
+            const inputPass = document.getElementById('login-password').value;
+            const feedback = document.getElementById('login-feedback');
+
+            if (selectedLoginRole === 'student') {
+                // ค้นหาข้อมูลจากไฟล์ student_login_info_csv
+                const foundStudent = student_login_info_csv.find(s => s.username === inputId && s.password === inputPass);
+                if (foundStudent) {
+                    completeLoginFlow(`${foundStudent.fullname} (${foundStudent.username} - ระดับ: ${foundStudent.level})`, 'student_login_info.csv');
+                } else {
+                    feedback.textContent = "ไม่พบ Username หรือ Password นี้ในไฟล์ student_login_info.csv";
+                    feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
+                    feedback.classList.remove('hidden');
+                }
+            } else {
+                if (inputId.includes('dev') && inputPass.length > 0) {
+                    completeLoginFlow(`Developer (${inputId})`, 'Developer Credentials');
+                } else {
+                    feedback.textContent = "อีเมลหรือรหัสผ่าน Developer ไม่ถูกต้อง";
+                    feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
+                    feedback.classList.remove('hidden');
+                }
+            }
+        }
+
+        function handleGmailLogin() {
+            completeLoginFlow('Google Gmail User (Student)', 'Google OAuth');
+        }
+
+        function completeLoginFlow(userInfoStr, authMethod) {
+            const feedback = document.getElementById('login-feedback');
+            feedback.textContent = `เข้าสู่ระบบสำเร็จ! กำลังเปิดพื้นที่ทำงาน...`;
+            feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 border border-emerald-200 text-emerald-700";
+            feedback.classList.remove('hidden');
+
+            setTimeout(() => {
+                closeLoginModal();
+                feedback.classList.add('hidden');
+                document.getElementById('login-password').value = '';
+
+                const mainHome = document.getElementById('home');
+                const studentPortal = document.getElementById('student-portal');
+                const devPortal = document.getElementById('developer-portal');
+
+                mainHome.classList.add('hidden');
+
+                if (selectedLoginRole === 'student') {
+                    devPortal.classList.add('hidden');
+                    studentPortal.classList.remove('hidden');
+                    document.getElementById('student-user-display').textContent = userInfoStr;
+                    document.getElementById('student-auth-method').textContent = `• ตรวจสอบผ่าน ${authMethod}`;
+                } else {
+                    studentPortal.classList.add('hidden');
+                    devPortal.classList.remove('hidden');
+                    document.getElementById('dev-user-display').textContent = userInfoStr;
+                    document.getElementById('dev-auth-method').textContent = `• ผ่าน ${authMethod}`;
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }, 800);
+        }
+
+        function goToPlaygroundFromPortal() {
+            exitPortalToHome();
+            setTimeout(() => {
+                const playgroundEl = document.getElementById('interactive-demo');
+                if (playgroundEl) playgroundEl.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        function exitPortalToHome() {
+            document.getElementById('student-portal').classList.add('hidden');
+            document.getElementById('developer-portal').classList.add('hidden');
+            document.getElementById('home').classList.remove('hidden');
+        }
+
+        function logoutUser() {
+            exitPortalToHome();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 3. Interactive Mini-Exam
+        const examQuestions = [
+            {
+                category: "คณิตศาสตร์และตรรกะ",
+                question: "1. พิจารณาลำดับตัวเลขต่อไปนี้: 3, 7, 15, 31, 63, ... ตัวเลขถัดไปคือข้อใด?",
+                options: [
+                    { key: "ก", text: "95" },
+                    { key: "ข", text: "125" },
+                    { key: "ค", text: "127" },
+                    { key: "ง", text: "131" }
+                ],
+                correctKey: "ค",
+                explanation: "รูปแบบคือ (ตัวหน้า × 2) + 1 ดังนั้น (63 × 2) + 1 = 127",
+                targetSec: 15
+            },
+            {
+                category: "การคิดเชิงวิเคราะห์",
+                question: "2. ถ้า 'นักกีฬาทุกคนมีวินัย' และ 'ต้นกล้าไม่มีวินัย' ข้อใดสรุปได้ถูกต้องแน่นอน?",
+                options: [
+                    { key: "ก", text: "ต้นกล้าไม่ใช่นักกีฬา" },
+                    { key: "ข", text: "ต้นกล้าเป็นนักกีฬาที่ขี้เกียจ" },
+                    { key: "ค", text: "คนมีวินัยทุกคนเป็นนักกีฬา" },
+                    { key: "ง", text: "ไม่สามารถสรุปได้" }
+                ],
+                correctKey: "ก",
+                explanation: "จากหลักตรรกศาสตร์ (If P → Q, Not Q ∴ Not P) เมื่อต้นกล้าไม่มีวินัย จึงสรุปได้ว่าต้นกล้าไม่ใช่นักกีฬา",
+                targetSec: 15
+            },
+            {
+                category: "ภาษาอังกฤษ (Grammar)",
+                question: "3. By the time the exam starts tomorrow, we _______ all the practice tests on MockInsight.",
+                options: [
+                    { key: "ก", text: "complete" },
+                    { key: "ข", text: "will have completed" },
+                    { key: "ค", text: "are completing" },
+                    { key: "ง", text: "completed" }
+                ],
+                correctKey: "ข",
+                explanation: "โครงสร้าง 'By the time + Present Simple' คู่กับ Future Perfect เพื่อบอกเหตุการณ์ที่จะเสร็จสมบูรณ์",
+                targetSec: 15
+            },
+            {
+                category: "การวิเคราะห์ข้อมูลและเวลา",
+                question: "4. ข้อสอบชุดหนึ่งมี 60 ข้อ ให้เวลาทำ 90 นาที หากทำไปแล้ว 40 ข้อ ใช้เวลา 50 นาที เหลือเวลาเฉลี่ยข้อละกี่นาที?",
+                options: [
+                    { key: "ก", text: "1.5 นาที" },
+                    { key: "ข", text: "2.0 นาที" },
+                    { key: "ค", text: "2.5 นาที" },
+                    { key: "ง", text: "3.0 นาที" }
+                ],
+                correctKey: "ข",
+                explanation: "เหลือข้อสอบ 20 ข้อ และเวลา 40 นาที เฉลี่ยข้อละ 40 ÷ 20 = 2.0 นาที",
+                targetSec: 18
+            }
+        ];
+
+        let currentQIndex = 0;
+        let selectedOptionKey = null;
+        let isExamFinished = false;
+
+        let timerInterval = null;
+        let isRunning = false;
+        let totalElapsedTenths = 0;
+        let questionStartTenths = 0;
+        let examResults = [];
+
+        function formatTotalTime(tenths) {
+            const totalSeconds = Math.floor(tenths / 10);
+            const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            const remTenths = tenths % 10;
+            return `${mins}:${secs}.${remTenths}`;
+        }
+
+        function startTimerIfNeeded() {
+            if (!isRunning && !isExamFinished) {
+                isRunning = true;
+                document.getElementById('btn-start-text').textContent = 'หยุดชั่วคราว';
+                document.getElementById('demo-status').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> กำลังจับเวลาสอบ...';
+
+                timerInterval = setInterval(() => {
+                    totalElapsedTenths++;
+                    document.getElementById('demo-timer').textContent = formatTotalTime(totalElapsedTenths);
+                    const currentQTenths = totalElapsedTenths - questionStartTenths;
+                    document.getElementById('current-q-timer').textContent = `${(currentQTenths / 10).toFixed(1)} วิ`;
+                }, 100);
+            }
+        }
+
+        function toggleDemoTimer() {
+            if (isExamFinished) return;
+            if (!isRunning) {
+                startTimerIfNeeded();
+            } else {
+                clearInterval(timerInterval);
+                isRunning = false;
+                document.getElementById('btn-start-text').textContent = 'ทำต่อ';
+                document.getElementById('demo-status').innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> พักจับเวลาชั่วคราว';
+            }
+        }
+
+        function renderQuestion() {
+            const q = examQuestions[currentQIndex];
+            selectedOptionKey = null;
+
+            document.getElementById('q-progress-badge').textContent = `ข้อที่ ${currentQIndex + 1} จาก ${examQuestions.length}`;
+            document.getElementById('q-category-label').textContent = `หมวด: ${q.category}`;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('btn-submit-answer').disabled = true;
+            document.getElementById('btn-submit-text').textContent = currentQIndex === examQuestions.length - 1 ? 'ส่งคำตอบข้อสุดท้าย' : 'ส่งคำตอบข้อนี้';
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = q.options.map((opt) => `
+                <button type="button" onclick="selectOption('${opt.key}')" id="opt-btn-${opt.key}"
+                    class="option-btn w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-[#DEFDFF]/50 hover:border-cyan-300 transition-all flex items-center gap-3 cursor-pointer">
+                    <span id="opt-badge-${opt.key}" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+                        ${opt.key}
+                    </span>
+                    <span class="text-sm text-slate-800 font-medium">${opt.text}</span>
+                </button>
+            `).join('');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function selectOption(key) {
+            if (isExamFinished) return;
+            startTimerIfNeeded();
+            selectedOptionKey = key;
+
+            document.querySelectorAll('.option-btn').forEach((btn) => {
+                btn.classList.remove('border-sky-500', 'bg-[#DEFDFF]/70', 'ring-2', 'ring-sky-500/20');
+                btn.classList.add('border-slate-200', 'bg-white');
+            });
+            document.querySelectorAll('[id^="opt-badge-"]').forEach((badge) => {
+                badge.classList.remove('bg-sky-600', 'text-white');
+                badge.classList.add('bg-slate-100', 'text-slate-700');
+            });
+
+            const activeBtn = document.getElementById(`opt-btn-${key}`);
+            const activeBadge = document.getElementById(`opt-badge-${key}`);
+            if (activeBtn && activeBadge) {
+                activeBtn.classList.remove('border-slate-200', 'bg-white');
+                activeBtn.classList.add('border-sky-500', 'bg-[#DEFDFF]/70', 'ring-2', 'ring-sky-500/20');
+                activeBadge.classList.remove('bg-slate-100', 'text-slate-700');
+                activeBadge.classList.add('bg-sky-600', 'text-white');
+            }
+
+            document.getElementById('btn-submit-answer').disabled = false;
+        }
+
+        function submitCurrentAnswer() {
+            if (!selectedOptionKey || isExamFinished) return;
+
+            const q = examQuestions[currentQIndex];
+            const durationTenths = Math.max(1, totalElapsedTenths - questionStartTenths);
+            const durationSec = durationTenths / 10;
+            const isCorrect = selectedOptionKey === q.correctKey;
+
+            const chosenObj = q.options.find((o) => o.key === selectedOptionKey);
+            const correctObj = q.options.find((o) => o.key === q.correctKey);
+
+            examResults.push({
+                qNum: currentQIndex + 1,
+                category: q.category,
+                selectedKey: selectedOptionKey,
+                selectedText: chosenObj ? chosenObj.text : '',
+                correctKey: q.correctKey,
+                correctText: correctObj ? correctObj.text : '',
+                isCorrect,
+                duration: durationSec,
+                targetSec: q.targetSec,
+                explanation: q.explanation
+            });
+
+            questionStartTenths = totalElapsedTenths;
+            document.getElementById('current-q-timer').textContent = '00.0 วิ';
+
+            updateAnalysisBoard();
+
+            if (currentQIndex < examQuestions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                finishMiniExam();
+            }
+        }
+
+        function finishMiniExam() {
+            isExamFinished = true;
+            clearInterval(timerInterval);
+            isRunning = false;
+
+            document.getElementById('demo-status').innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-500"></span> ทำข้อสอบครบทุกข้อแล้ว';
+            document.getElementById('btn-start-timer').disabled = true;
+            document.getElementById('btn-submit-answer').disabled = true;
+            document.getElementById('btn-submit-text').textContent = 'ส่งคำตอบครบแล้ว';
+
+            document.getElementById('quiz-box').innerHTML = `
+                <div class="text-center py-6">
+                    <div class="w-12 h-12 rounded-2xl bg-[#DEFDFF] text-sky-600 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="trophy" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900">ทำครบทั้ง 4 ข้อเรียบร้อย!</h4>
+                    <p class="text-xs text-slate-600 mt-1 mb-4">ตรวจสอบผลวิเคราะห์รายข้อและคำแนะนำได้ที่ฝั่งขวา</p>
+                    <button onclick="resetMiniExam()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-sm cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> ทำแบบทดสอบอีกครั้ง
+                    </button>
+                </div>
+            `;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function updateAnalysisBoard() {
+            const listEl = document.getElementById('lap-list');
+            const correctCount = examResults.filter((r) => r.isCorrect).length;
+            const totalDuration = examResults.reduce((sum, r) => sum + r.duration, 0);
+            const avgDuration = totalDuration / examResults.length;
+            const accuracyPct = Math.round((correctCount / examQuestions.length) * 100);
+
+            document.getElementById('score-badge').textContent = `คะแนน: ${correctCount}/${examQuestions.length} (${accuracyPct}%)`;
+            document.getElementById('avg-time-badge').textContent = `เฉลี่ย: ${avgDuration.toFixed(1)} วิ/ข้อ`;
+
+            listEl.innerHTML = examResults.slice().reverse().map((item) => {
+                let speedTag = '';
+                if (item.isCorrect && item.duration <= item.targetSec) {
+                    speedTag = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-700">เร็วและแม่นยำ</span>';
+                } else if (item.isCorrect && item.duration > item.targetSec) {
+                    speedTag = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-700">ถูกแต่ใช้เวลานาน</span>';
+                } else {
+                    speedTag = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-700">ควรทบทวนเนื้อหา</span>';
+                }
+
+                return `
+                    <div class="p-3.5 rounded-2xl border ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg ${item.isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'} text-xs font-bold flex items-center justify-center">
+                                    ${item.isCorrect ? '✓' : '✕'}
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800">ข้อที่ ${item.qNum} • ${item.category}</span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">${item.duration.toFixed(1)} วิ</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 mb-1.5">
+                            <span>ตอบ: <strong>${item.selectedKey}. ${item.selectedText}</strong> ${!item.isCorrect ? `(เฉลย: <strong class="text-emerald-700">${item.correctKey}. ${item.correctText}</strong>)` : ''}</span>
+                            ${speedTag}
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed bg-white/80 p-2 rounded-lg border border-slate-100">
+                            <strong>คำอธิบาย:</strong> ${item.explanation}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+
+            const summaryCard = document.getElementById('final-summary-card');
+            const summaryText = document.getElementById('insight-summary-text');
+
+            if (examResults.length === examQuestions.length) {
+                summaryCard.classList.remove('hidden');
+                document.getElementById('final-metrics-grid').innerHTML = `
+                    <div class="bg-white/90 p-2.5 rounded-xl border border-cyan-100">
+                        <div class="text-[11px] text-slate-500">คะแนนรวม</div>
+                        <div class="text-base font-extrabold text-sky-700">${correctCount}/${examQuestions.length} (${accuracyPct}%)</div>
+                    </div>
+                    <div class="bg-white/90 p-2.5 rounded-xl border border-cyan-100">
+                        <div class="text-[11px] text-slate-500">เวลารวม</div>
+                        <div class="text-base font-extrabold text-slate-800">${totalDuration.toFixed(1)} วิ</div>
+                    </div>
+                    <div class="bg-white/90 p-2.5 rounded-xl border border-cyan-100">
+                        <div class="text-[11px] text-slate-500">เฉลี่ย/ข้อ</div>
+                        <div class="text-base font-extrabold text-cyan-700">${avgDuration.toFixed(1)} วิ</div>
+                    </div>
+                `;
+
+                const slowestQ = examResults.reduce((prev, curr) => (curr.duration > prev.duration ? curr : prev));
+                summaryText.innerHTML = `<strong>สรุปผลการวิเคราะห์:</strong> คะแนนรวม <strong>${correctCount}/${examQuestions.length}</strong> ความแม่นยำ <strong>${accuracyPct}%</strong> ข้อที่ใช้เวลานานที่สุดคือข้อที่ ${slowestQ.qNum} (${slowestQ.duration.toFixed(1)} วินาที)`;
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function resetMiniExam() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isExamFinished = false;
+            currentQIndex = 0;
+            selectedOptionKey = null;
+            totalElapsedTenths = 0;
+            questionStartTenths = 0;
+            examResults = [];
+
+            document.getElementById('demo-timer').textContent = '00:00.0';
+            document.getElementById('current-q-timer').textContent = '00.0 วิ';
+            document.getElementById('btn-start-timer').disabled = false;
+            document.getElementById('btn-start-text').textContent = 'เริ่มจับเวลา';
+            document.getElementById('demo-status').innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span> พร้อมเริ่มจับเวลา';
+            document.getElementById('score-badge').textContent = 'คะแนน: 0/4 (0%)';
+            document.getElementById('avg-time-badge').textContent = 'เฉลี่ย: 0.0 วิ/ข้อ';
+            document.getElementById('final-summary-card').classList.add('hidden');
+            document.getElementById('insight-summary-text').innerHTML = '<strong>คำแนะนำจาก MockInsight:</strong> ลองตอบคำถามให้ครบทั้ง 4 ข้อ เพื่อดูการวิเคราะห์จุดแข็ง จุดอ่อน และความเร็วเฉลี่ยของคุณ';
+
+            document.getElementById('lap-list').innerHTML = `
+                <div class="text-center py-14 px-4 rounded-2xl border border-dashed border-cyan-200 bg-[#F4FEFF]">
+                    <i data-lucide="mouse-pointer-click" class="w-9 h-9 text-cyan-500 mx-auto mb-2.5"></i>
+                    <p class="text-sm font-semibold text-slate-700">คลิกเลือกคำตอบ ก, ข, ค หรือ ง ทางด้านซ้ายได้เลย</p>
+                    <p class="text-xs text-slate-500 mt-1">ระบบจะเริ่มจับเวลาอัตโนมัติ ตรวจคำตอบ และวิเคราะห์ความเร็วทันที</p>
+                </div>
+            `;
+
+            renderQuestion();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
