@@ -783,34 +783,38 @@
             const tabDev = document.getElementById('tab-developer');
             const iconBox = document.getElementById('login-role-icon-box');
             const subtitle = document.getElementById('login-role-subtitle');
-            const emailInput = document.getElementById('login-email');
+            const loginIdLabel = document.getElementById('login-id-label');
+            const loginInput = document.getElementById('login-username');
             const submitBtn = document.getElementById('login-submit-btn');
-            const gmailBtnText = document.getElementById('gmail-btn-text');
+            const gmailWrapper = document.getElementById('gmail-login-wrapper');
 
             if (role === 'student') {
                 tabStudent.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 text-sky-700 dark:text-cyan-400 shadow-xs border border-cyan-200/70 dark:border-slate-700 transition-all cursor-pointer";
                 tabDev.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer";
                 iconBox.className = "w-12 h-12 rounded-2xl bg-gradient-to-br from-[#DEFDFF] to-cyan-200 dark:from-cyan-950 dark:to-slate-800 flex items-center justify-center mx-auto mb-3 border border-cyan-200 dark:border-slate-700 transition-all";
                 iconBox.innerHTML = '<i data-lucide="graduation-cap" class="w-6 h-6 text-sky-700 dark:text-cyan-400"></i>';
-                subtitle.textContent = "เข้าสู่ระบบสำหรับนักเรียน เพื่อฝึกจับเวลาและวิเคราะห์คะแนน";
-                emailInput.placeholder = "student@mockinsight.com";
+                subtitle.textContent = "เข้าสู่ระบบด้วย Username สำหรับนักเรียน";
+                loginIdLabel.textContent = "ชื่อผู้ใช้งาน (Username)";
+                loginInput.placeholder = "somchai123";
                 submitBtn.textContent = "เข้าสู่ระบบในฐานะ Student";
                 submitBtn.className = "w-full py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md shadow-sky-500/20 transition-all cursor-pointer";
-                gmailBtnText.textContent = "Continue with Gmail (Student)";
+                if (gmailWrapper) gmailWrapper.style.display = "block";
             } else {
                 tabDev.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-cyan-300 shadow-xs border border-cyan-200/70 dark:border-slate-700 transition-all cursor-pointer";
                 tabStudent.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer";
                 iconBox.className = "w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-800 to-sky-900 flex items-center justify-center mx-auto mb-3 border border-cyan-200 dark:border-slate-700 transition-all";
                 iconBox.innerHTML = '<i data-lucide="code-2" class="w-6 h-6 text-[#DEFDFF]"></i>';
-                subtitle.textContent = "เข้าสู่ระบบสำหรับผู้พัฒนา เพื่อจัดการคลังข้อสอบและเกณฑ์การวิเคราะห์";
-                emailInput.placeholder = "dev@mockinsight.com";
+                subtitle.textContent = "เข้าสู่ระบบสำหรับ Developer (ตรวจจากตาราง dev)";
+                loginIdLabel.textContent = "อีเมลผู้พัฒนา (Email / Username)";
+                loginInput.placeholder = "dev@mockinsight.com";
                 submitBtn.textContent = "เข้าสู่ระบบในฐานะ Developer";
                 submitBtn.className = "w-full py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-slate-800 to-sky-800 hover:from-slate-900 hover:to-sky-900 shadow-md shadow-slate-800/20 transition-all cursor-pointer";
-                gmailBtnText.textContent = "Continue with Gmail (Developer)";
+                if (gmailWrapper) gmailWrapper.style.display = "none";
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
+        // --- SUPABASE SIGN UP (INSERT TO 'students') ---
         async function handleSignUpSubmit(event) {
             event.preventDefault();
             const fullname = document.getElementById('reg-fullname').value.trim();
@@ -819,109 +823,76 @@
             const password = document.getElementById('reg-password').value;
             const email = document.getElementById('reg-email').value.trim();
             const feedback = document.getElementById('signup-feedback');
-            const submitBtn = document.getElementById('signup-submit-btn');
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = "กำลังบันทึกข้อมูลลง Supabase...";
 
             try {
-                // ตรวจสอบว่ามี Username นี้ในตาราง students หรือยัง
-                const { data: existingUser, error: checkError } = await supabaseClient
-                    .from('students')
-                    .select('username')
-                    .eq('username', username)
-                    .maybeSingle();
-
-                if (checkError) throw checkError;
-
-                if (existingUser) {
-                    feedback.textContent = "Username นี้ถูกใช้งานแล้วในระบบ กรุณาเลือกใช้ชื่ออื่น";
-                    feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
-                    feedback.classList.remove('hidden');
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "ยืนยันการสมัครสมาชิก";
-                    return;
-                }
-
-                // บันทึกข้อมูลนักเรียนใหม่ลงตาราง students ใน Supabase
-                const { error: insertError } = await supabaseClient
+                const { data, error } = await supabaseClient
                     .from('students')
                     .insert([{ fullname, level, username, password, email }]);
 
-                if (insertError) throw insertError;
+                if (error) throw error;
 
-                feedback.textContent = "สมัครสมาชิกสำเร็จ! บันทึกข้อมูลลง Supabase เรียบร้อยแล้ว";
-                feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-emerald-50 border border-emerald-200 text-emerald-700";
+                feedback.textContent = "สมัครสมาชิกสำเร็จ! บันทึกข้อมูลลง Supabase แล้ว";
+                feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300";
                 feedback.classList.remove('hidden');
 
                 setTimeout(() => {
                     closeSignUpModal();
-                    document.getElementById('reg-fullname').value = '';
-                    document.getElementById('reg-username').value = '';
-                    document.getElementById('reg-password').value = '';
-                    document.getElementById('reg-email').value = '';
-                    document.getElementById('reg-level').selectedIndex = 0;
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "ยืนยันการสมัครสมาชิก";
+                    event.target.reset();
                     openLoginModal('student');
                     document.getElementById('login-username').value = username;
                 }, 1000);
             } catch (err) {
-                feedback.textContent = "เกิดข้อผิดพลาดในการเชื่อมต่อ Supabase: " + (err.message || "โปรดตรวจสอบการตั้งค่า RLS Policy");
-                feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
+                feedback.textContent = "เกิดข้อผิดพลาด: " + err.message;
+                feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300";
                 feedback.classList.remove('hidden');
-                submitBtn.disabled = false;
-                submitBtn.textContent = "ยืนยันการสมัครสมาชิก";
             }
         }
 
+        // --- SUPABASE LOGIN (SELECT FROM 'students' or 'dev') ---
         async function handleLoginSubmit(event) {
             event.preventDefault();
             const inputId = document.getElementById('login-username').value.trim();
             const inputPass = document.getElementById('login-password').value;
             const feedback = document.getElementById('login-feedback');
-            const submitBtn = document.getElementById('login-submit-btn');
 
-            if (selectedLoginRole === 'student') {
-                submitBtn.disabled = true;
-                submitBtn.textContent = "กำลังตรวจสอบข้อมูล...";
-
-                try {
-                    // ค้นหาข้อมูลนักเรียนจากตาราง students ใน Supabase
-                    const { data: foundStudent, error } = await supabaseClient
+            try {
+                if (selectedLoginRole === 'student') {
+                    const { data, error } = await supabaseClient
                         .from('students')
                         .select('*')
                         .eq('username', inputId)
                         .eq('password', inputPass)
-                        .maybeSingle();
+                        .single();
 
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "เข้าสู่ระบบในฐานะ Student";
-
-                    if (error) throw error;
-
-                    if (foundStudent) {
-                        completeLoginFlow(`${foundStudent.fullname} (${foundStudent.username} - ระดับ: ${foundStudent.level})`, 'Supabase Database');
-                    } else {
-                        feedback.textContent = "Username หรือ Password ไม่ถูกต้องในฐานข้อมูล Supabase";
-                        feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
+                    if (error || !data) {
+                        feedback.textContent = "ไม่พบ Username หรือ Password นี้ใน Supabase";
+                        feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300";
                         feedback.classList.remove('hidden');
+                        return;
                     }
-                } catch (err) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "เข้าสู่ระบบในฐานะ Student";
-                    feedback.textContent = "เกิดข้อผิดพลาด: " + (err.message || "ไม่สามารถตรวจสอบข้อมูลได้");
-                    feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
-                    feedback.classList.remove('hidden');
-                }
-            } else {
-                if (inputId.includes('dev') && inputPass.length > 0) {
-                    completeLoginFlow(`Developer (${inputId})`, 'Developer Credentials');
+
+                    completeLoginFlow(`${data.fullname} (${data.username})`, 'Supabase students');
                 } else {
-                    feedback.textContent = "อีเมลหรือรหัสผ่าน Developer ไม่ถูกต้อง";
-                    feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
-                    feedback.classList.remove('hidden');
+                    const { data, error } = await supabaseClient
+                        .from('dev')
+                        .select('*')
+                        .eq('email', inputId)
+                        .eq('password', inputPass)
+                        .single();
+
+                    if (error || !data) {
+                        feedback.textContent = "ไม่พบข้อมูล Developer นี้ในตาราง dev";
+                        feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300";
+                        feedback.classList.remove('hidden');
+                        return;
+                    }
+
+                    completeLoginFlow(`Developer: ${data.fullname || data.email}`, 'Supabase dev');
                 }
+            } catch (err) {
+                feedback.textContent = "เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล";
+                feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300";
+                feedback.classList.remove('hidden');
             }
         }
 
@@ -932,7 +903,7 @@
         function completeLoginFlow(userInfoStr, authMethod) {
             const feedback = document.getElementById('login-feedback');
             feedback.textContent = `เข้าสู่ระบบสำเร็จ! กำลังเปิดพื้นที่ทำงาน...`;
-            feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 border border-emerald-200 text-emerald-700";
+            feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300";
             feedback.classList.remove('hidden');
 
             setTimeout(() => {
