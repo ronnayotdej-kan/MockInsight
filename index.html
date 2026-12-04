@@ -830,7 +830,16 @@
                         return;
                     }
 
-                    completeLoginFlow(`Developer: ${data.fullname || data.email}`, 'Supabase dev');
+                    // บันทึก email/username ของ dev ลง localStorage แล้วพาไปหน้า developer_dashboard.html
+                    localStorage.setItem('mockinsight_current_dev', data.email || inputId);
+
+                    feedback.textContent = `เข้าสู่ระบบ Developer สำเร็จ! กำลังพาไปยัง Developer Console...`;
+                    feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300";
+                    feedback.classList.remove('hidden');
+
+                    setTimeout(() => {
+                        window.location.href = 'developer_dashboard.html';
+                    }, 800);
                 }
             } catch (err) {
                 feedback.textContent = "เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล";
