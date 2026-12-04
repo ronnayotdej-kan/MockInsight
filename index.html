@@ -804,7 +804,17 @@
                         return;
                     }
 
-                    completeLoginFlow(`${data.fullname} (${data.username})`, 'Supabase students');
+                    // บันทึก username ลง localStorage เพื่อให้หน้า Dashboard ดึงข้อมูลต่อ
+                    localStorage.setItem('mockinsight_current_student', data.username);
+                    
+                    feedback.textContent = `เข้าสู่ระบบสำเร็จ! กำลังพาไปยัง Student Dashboard...`;
+                    feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300";
+                    feedback.classList.remove('hidden');
+
+                    setTimeout(() => {
+                        window.location.href = 'student_dashboard.html';
+                    }, 800);
+
                 } else {
                     const { data, error } = await supabaseClient
                         .from('dev')
@@ -830,7 +840,9 @@
         }
 
         function handleGmailLogin() {
-            completeLoginFlow('Google Gmail User (Student)', 'Google OAuth');
+            // กรณีล็อกอินผ่าน Gmail จำลองให้บันทึกชื่อเริ่มต้น
+            localStorage.setItem('mockinsight_current_student', 'somchai123');
+            window.location.href = 'student_dashboard.html';
         }
 
         function completeLoginFlow(userInfoStr, authMethod) {
