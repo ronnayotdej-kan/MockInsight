@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -609,7 +611,7 @@
                     <i data-lucide="user-plus" class="w-6 h-6 text-sky-700"></i>
                 </div>
                 <h3 class="text-xl font-bold text-slate-900">สมัครสมาชิกนักเรียน (Student Sign Up)</h3>
-                <p class="text-xs text-slate-500 mt-0.5">กรอกข้อมูลเพื่อสร้างบัญชีใหม่และบันทึกลงในไฟล์ student_login_info</p>
+                <p class="text-xs text-slate-500 mt-0.5">กรอกข้อมูลเพื่อสร้างบัญชีใหม่และบันทึกลงในฐานข้อมูล Supabase</p>
             </div>
 
             <form onsubmit="handleSignUpSubmit(event)" class="space-y-3">
@@ -652,7 +654,7 @@
 
                 <div id="signup-feedback" class="hidden p-2.5 rounded-xl text-xs font-medium text-center"></div>
 
-                <button type="submit"
+                <button type="submit" id="signup-submit-btn"
                     class="w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md shadow-sky-500/20 transition-all cursor-pointer">
                     ยืนยันการสมัครสมาชิก
                 </button>
@@ -665,6 +667,11 @@
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
         }
+
+        // 0. เชื่อมต่อ Supabase Project
+        const SUPABASE_URL = 'https://gifxmiirpuzdwxuokhbq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // 1. Scroll Rise Animation
         document.addEventListener('DOMContentLoaded', () => {
@@ -685,33 +692,12 @@
             revealElements.forEach(el => revealObserver.observe(el));
         });
 
-        // 2. Login & Sign Up Modals & student_login_info (CSV Simulation)
+        // 2. Login & Sign Up Modals & Supabase Database Integration
         let selectedLoginRole = 'student';
         const loginModal = document.getElementById('login-modal');
         const loginModalContent = document.getElementById('login-modal-content');
         const signupModal = document.getElementById('signup-modal');
         const signupModalContent = document.getElementById('signup-modal-content');
-
-        // จำลองข้อมูลตั้งต้นในรูปแบบอาเรย์ที่เทียบเท่าแถวข้อมูลใน CSV
-        // บรรทัดที่ 1 (Header): Fullname, Level, Username, Password, Email
-        let student_login_info_csv = [
-            { fullname: "สมชาย ใจดี", level: "มัธยมปลาย", username: "somchai123", password: "password123", email: "somchai@mockinsight.com" },
-            { fullname: "สมหญิง รักเรียน", level: "มหาวิทยาลัย", username: "somying_r", password: "123", email: "somying@mockinsight.com" }
-        ];
-
-        // ฟังก์ชันจำลองการ append ข้อมูลใหม่ต่อท้ายไฟล์ .csv
-        function appendToStudentCsv(newRecord) {
-            // ทำการ Append ข้อมูลแถวใหม่ต่อท้ายอาเรย์ (จำลองการเขียนต่อท้ายไฟล์ CSV)
-            student_login_info_csv.push(newRecord);
-
-            // แปลงข้อมูลทั้งหมดกลับเป็นข้อความรูปแบบ CSV เพื่อตรวจสอบโครงสร้าง
-            const csvHeader = "Fullname,Level,Username,Password,Email\n";
-            const csvRows = student_login_info_csv.map(r => `"${r.fullname}","${r.level}","${r.username}","${r.password}","${r.email}"`).join("\n");
-            const virtualCsvFileContent = csvHeader + csvRows;
-
-            console.log("--- [student_login_info.csv APPEND SUCCESS] ---");
-            console.log(virtualCsvFileContent);
-        }
 
         function openLoginModal(role = 'student') {
             switchLoginRole(role);
@@ -798,7 +784,7 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function handleSignUpSubmit(event) {
+        async function handleSignUpSubmit(event) {
             event.preventDefault();
             const fullname = document.getElementById('reg-fullname').value.trim();
             const level = document.getElementById('reg-level').value;
@@ -806,48 +792,98 @@
             const password = document.getElementById('reg-password').value;
             const email = document.getElementById('reg-email').value.trim();
             const feedback = document.getElementById('signup-feedback');
+            const submitBtn = document.getElementById('signup-submit-btn');
 
-            // ตรวจสอบว่า Username ซ้ำในไฟล์ CSV หรือไม่
-            const exists = student_login_info_csv.some(item => item.username === username);
-            if (exists) {
-                feedback.textContent = "Username นี้ถูกใช้งานแล้วในไฟล์ student_login_info.csv กรุณาใช้ชื่ออื่น";
+            submitBtn.disabled = true;
+            submitBtn.textContent = "กำลังบันทึกข้อมูลลง Supabase...";
+
+            try {
+                // ตรวจสอบว่ามี Username นี้ในตาราง students หรือยัง
+                const { data: existingUser, error: checkError } = await supabaseClient
+                    .from('students')
+                    .select('username')
+                    .eq('username', username)
+                    .maybeSingle();
+
+                if (checkError) throw checkError;
+
+                if (existingUser) {
+                    feedback.textContent = "Username นี้ถูกใช้งานแล้วในระบบ กรุณาเลือกใช้ชื่ออื่น";
+                    feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
+                    feedback.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "ยืนยันการสมัครสมาชิก";
+                    return;
+                }
+
+                // บันทึกข้อมูลนักเรียนใหม่ลงตาราง students ใน Supabase
+                const { error: insertError } = await supabaseClient
+                    .from('students')
+                    .insert([{ fullname, level, username, password, email }]);
+
+                if (insertError) throw insertError;
+
+                feedback.textContent = "สมัครสมาชิกสำเร็จ! บันทึกข้อมูลลง Supabase เรียบร้อยแล้ว";
+                feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-emerald-50 border border-emerald-200 text-emerald-700";
+                feedback.classList.remove('hidden');
+
+                setTimeout(() => {
+                    closeSignUpModal();
+                    document.getElementById('reg-fullname').value = '';
+                    document.getElementById('reg-username').value = '';
+                    document.getElementById('reg-password').value = '';
+                    document.getElementById('reg-email').value = '';
+                    document.getElementById('reg-level').selectedIndex = 0;
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "ยืนยันการสมัครสมาชิก";
+                    openLoginModal('student');
+                    document.getElementById('login-username').value = username;
+                }, 1000);
+            } catch (err) {
+                feedback.textContent = "เกิดข้อผิดพลาดในการเชื่อมต่อ Supabase: " + (err.message || "โปรดตรวจสอบการตั้งค่า RLS Policy");
                 feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
                 feedback.classList.remove('hidden');
-                return;
+                submitBtn.disabled = false;
+                submitBtn.textContent = "ยืนยันการสมัครสมาชิก";
             }
-
-            // ทำการ Append ข้อมูลใหม่ลงในฐานข้อมูล CSV จำลอง
-            appendToStudentCsv({ fullname, level, username, password, email });
-
-            feedback.textContent = "สมัครสมาชิกสำเร็จ! บันทึกข้อมูลลง student_login_info.csv แล้ว";
-            feedback.className = "p-2.5 rounded-xl text-xs font-medium text-center bg-emerald-50 border border-emerald-200 text-emerald-700";
-            feedback.classList.remove('hidden');
-
-            setTimeout(() => {
-                closeSignUpModal();
-                document.getElementById('reg-fullname').value = '';
-                document.getElementById('reg-username').value = '';
-                document.getElementById('reg-password').value = '';
-                document.getElementById('reg-email').value = '';
-                document.getElementById('reg-level').selectedIndex = 0;
-                openLoginModal('student');
-                document.getElementById('login-username').value = username;
-            }, 1000);
         }
 
-        function handleLoginSubmit(event) {
+        async function handleLoginSubmit(event) {
             event.preventDefault();
             const inputId = document.getElementById('login-username').value.trim();
             const inputPass = document.getElementById('login-password').value;
             const feedback = document.getElementById('login-feedback');
+            const submitBtn = document.getElementById('login-submit-btn');
 
             if (selectedLoginRole === 'student') {
-                // ค้นหาข้อมูลจากไฟล์ student_login_info_csv
-                const foundStudent = student_login_info_csv.find(s => s.username === inputId && s.password === inputPass);
-                if (foundStudent) {
-                    completeLoginFlow(`${foundStudent.fullname} (${foundStudent.username} - ระดับ: ${foundStudent.level})`, 'student_login_info.csv');
-                } else {
-                    feedback.textContent = "ไม่พบ Username หรือ Password นี้ในไฟล์ student_login_info.csv";
+                submitBtn.disabled = true;
+                submitBtn.textContent = "กำลังตรวจสอบข้อมูล...";
+
+                try {
+                    // ค้นหาข้อมูลนักเรียนจากตาราง students ใน Supabase
+                    const { data: foundStudent, error } = await supabaseClient
+                        .from('students')
+                        .select('*')
+                        .eq('username', inputId)
+                        .eq('password', inputPass)
+                        .maybeSingle();
+
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "เข้าสู่ระบบในฐานะ Student";
+
+                    if (error) throw error;
+
+                    if (foundStudent) {
+                        completeLoginFlow(`${foundStudent.fullname} (${foundStudent.username} - ระดับ: ${foundStudent.level})`, 'Supabase Database');
+                    } else {
+                        feedback.textContent = "Username หรือ Password ไม่ถูกต้องในฐานข้อมูล Supabase";
+                        feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
+                        feedback.classList.remove('hidden');
+                    }
+                } catch (err) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "เข้าสู่ระบบในฐานะ Student";
+                    feedback.textContent = "เกิดข้อผิดพลาด: " + (err.message || "ไม่สามารถตรวจสอบข้อมูลได้");
                     feedback.className = "p-3 rounded-xl text-xs font-medium text-center bg-rose-50 border border-rose-200 text-rose-700";
                     feedback.classList.remove('hidden');
                 }
