@@ -84,18 +84,35 @@
         
         <!-- Welcome Banner -->
         <div class="card-gradient rounded-3xl p-6 sm:p-8 border border-cyan-200 dark:border-slate-800 shadow-xl mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div class="space-y-2">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#DEFDFF] dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> เข้าสู่ระบบสำเร็จ
+            <div class="flex items-center gap-4 sm:gap-5">
+                <!-- รูปโปรไฟล์นักเรียน -->
+                <div class="relative group shrink-0">
+                    <img id="student-avatar-display" src="https://placehold.co/100x100/e0f2fe/0284c7?text=User" alt="Profile" 
+                        class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white dark:border-slate-700 shadow-md">
+                    <button onclick="openAccountModal()" title="เปลี่ยนรูปโปรไฟล์" class="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-sm hover:bg-sky-700 cursor-pointer">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                    สวัสดีคุณ <span id="student-name-display" class="text-sky-600 dark:text-cyan-400">กำลังโหลด...</span>
-                </h1>
-                <p id="student-meta-display" class="text-sm text-slate-600 dark:text-slate-300">
-                    ระดับชั้น: กำลังตรวจสอบ... | บัญชีผู้ใช้: กำลังตรวจสอบ...
-                </p>
+
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#DEFDFF] dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> เข้าสู่ระบบสำเร็จ
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                        สวัสดีคุณ <span id="student-name-display" class="text-sky-600 dark:text-cyan-400">กำลังโหลด...</span>
+                    </h1>
+                    <p id="student-meta-display" class="text-sm text-slate-600 dark:text-slate-300">
+                        ระดับชั้น: กำลังตรวจสอบ... | บัญชีผู้ใช้: กำลังตรวจสอบ...
+                    </p>
+                </div>
             </div>
+
             <div class="flex flex-wrap gap-3 w-full md:w-auto">
+                <!-- ปุ่ม Account ข้างๆ Welcome -->
+                <button onclick="openAccountModal()" class="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 hover:bg-cyan-50 dark:hover:bg-slate-700 border border-cyan-200 dark:border-slate-700 shadow-sm cursor-pointer transition-all">
+                    <i data-lucide="user-cog" class="w-4 h-4 text-sky-600 dark:text-cyan-400"></i>
+                    <span>Account</span>
+                </button>
                 <button onclick="startNewExam()" class="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md shadow-sky-500/20 cursor-pointer">
                     <i data-lucide="play" class="w-4 h-4"></i> เริ่มทำข้อสอบชุดใหม่
                 </button>
@@ -221,6 +238,95 @@
         </div>
     </main>
 
+    <!-- ==================== ACCOUNT SETTINGS MODAL ==================== -->
+    <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-cyan-100 dark:border-slate-800 relative my-auto max-h-[90vh] overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <button onclick="closeAccountModal()" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="w-11 h-11 rounded-2xl bg-sky-100 dark:bg-cyan-950 text-sky-600 dark:text-cyan-400 flex items-center justify-center">
+                    <i data-lucide="user-cog" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">ตั้งค่าบัญชีส่วนตัว (Account Settings)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">แก้ไขข้อมูลโปรไฟล์และรูปภาพ (บันทึกลง Bucket <code class="text-sky-600 font-mono">profile_pics</code>)</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleUpdateAccount(event)" class="space-y-4">
+                <!-- Profile Picture Upload -->
+                <div class="flex flex-col items-center gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <img id="modal-avatar-preview" src="https://placehold.co/100x100/e0f2fe/0284c7?text=User" alt="Preview" 
+                        class="w-24 h-24 rounded-2xl object-cover border-2 border-cyan-200 dark:border-slate-700 shadow-sm">
+                    <div class="text-center">
+                        <label for="acc-avatar-file" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-50 dark:bg-cyan-950 text-sky-700 dark:text-cyan-300 border border-sky-200 dark:border-cyan-800 hover:bg-sky-100 cursor-pointer">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> เลือกรูปโปรไฟล์ใหม่
+                        </label>
+                        <input id="acc-avatar-file" type="file" accept="image/*" class="hidden" onchange="previewSelectedAvatar(this)">
+                        <p class="text-[11px] text-slate-400 mt-1">รองรับไฟล์ JPG, PNG (อัปโหลดเข้า Bucket: profile_pics)</p>
+                    </div>
+                </div>
+
+                <!-- Username (ห้ามเปลี่ยน - Read Only) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ชื่อผู้ใช้งาน (Username - ไม่สามารถเปลี่ยนแปลงได้)</label>
+                    <div class="relative">
+                        <input id="acc-username" type="text" readonly disabled
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 text-slate-500 dark:text-slate-400 font-mono text-sm cursor-not-allowed">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3"></i>
+                    </div>
+                </div>
+
+                <!-- Fullname -->
+                <div>
+                    <label for="acc-fullname" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ชื่อ - นามสกุล *</label>
+                    <input id="acc-fullname" type="text" required
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-sky-500 outline-none text-sm">
+                </div>
+
+                <!-- Grade Level -->
+                <div>
+                    <label for="acc-level" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ระดับชั้น *</label>
+                    <select id="acc-level" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-sky-500 outline-none text-sm">
+                        <option value="ประถมปลาย">ประถมปลาย</option>
+                        <option value="มัธยมต้น">มัธยมต้น</option>
+                        <option value="มัธยมปลาย">มัธยมปลาย</option>
+                        <option value="มหาวิทยาลัย">มหาวิทยาลัย</option>
+                        <option value="ไม่ประสงค์">ไม่ประสงค์</option>
+                    </select>
+                </div>
+
+                <!-- Gmail / Email -->
+                <div>
+                    <label for="acc-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">อีเมล / Gmail *</label>
+                    <input id="acc-email" type="email" required
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-sky-500 outline-none text-sm">
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label for="acc-password" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">รหัสผ่านใหม่ (Password) *</label>
+                    <input id="acc-password" type="password" required
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-sky-500 outline-none text-sm">
+                </div>
+
+                <div id="account-feedback" class="hidden p-3 rounded-xl text-xs font-medium text-center"></div>
+
+                <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                    <button type="submit" id="btn-save-account" class="flex-1 py-3 px-5 rounded-xl font-bold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md cursor-pointer flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>บันทึกการเปลี่ยนแปลง</span>
+                    </button>
+                    <button type="button" onclick="closeAccountModal()" class="py-3 px-5 rounded-xl font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">
+                        ยกเลิก
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- JavaScript Application Logic -->
     <script>
         // Theme Toggle
@@ -237,12 +343,18 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // ดึงข้อมูลนักเรียนที่ล็อกอินล่าสุดจาก localStorage หรือ Session
+        let currentStudentRecord = null;
+        const defaultAvatarFallback = 'https://placehold.co/100x100/e0f2fe/0284c7?text=User';
+
+        // ดึงข้อมูลนักเรียนที่ล็อกอินล่าสุดจาก localStorage
         window.addEventListener('DOMContentLoaded', async () => {
+            await loadStudentProfile();
+        });
+
+        async function loadStudentProfile() {
             const loggedInUsername = localStorage.getItem('mockinsight_current_student') || 'somchai123';
 
             try {
-                // ค้นหาข้อมูลนักเรียนจากตาราง students ตาม username
                 const { data, error } = await supabaseClient
                     .from('students')
                     .select('*')
@@ -250,8 +362,14 @@
                     .single();
 
                 if (data) {
+                    currentStudentRecord = data;
                     document.getElementById('student-name-display').textContent = data.fullname || data.username;
                     document.getElementById('student-meta-display').innerHTML = `ระดับชั้น: <strong class="text-sky-600 dark:text-cyan-400">${data.level || 'ทั่วไป'}</strong> | Username: <span class="font-mono">${data.username}</span> | Email: ${data.email || '-'}`;
+                    
+                    const picUrl = data.avatar_url;
+                    if (picUrl) {
+                        document.getElementById('student-avatar-display').src = picUrl;
+                    }
                 } else {
                     document.getElementById('student-name-display').textContent = loggedInUsername;
                     document.getElementById('student-meta-display').textContent = `บัญชีผู้ใช้งานระบบ MockInsight`;
@@ -260,15 +378,128 @@
                 console.error("Error fetching student profile:", err);
                 document.getElementById('student-name-display').textContent = loggedInUsername;
             }
-        });
+        }
+
+        // --- ACCOUNT MODAL FUNCTIONS ---
+        function openAccountModal() {
+            const modal = document.getElementById('account-modal');
+            const feedback = document.getElementById('account-feedback');
+            feedback.classList.add('hidden');
+            document.getElementById('acc-avatar-file').value = '';
+
+            if (currentStudentRecord) {
+                document.getElementById('acc-username').value = currentStudentRecord.username || '';
+                document.getElementById('acc-fullname').value = currentStudentRecord.fullname || '';
+                document.getElementById('acc-level').value = currentStudentRecord.level || 'มัธยมปลาย';
+                document.getElementById('acc-email').value = currentStudentRecord.email || '';
+                document.getElementById('acc-password').value = currentStudentRecord.password || '';
+                
+                const picUrl = currentStudentRecord.avatar_url || defaultAvatarFallback;
+                document.getElementById('modal-avatar-preview').src = picUrl;
+            } else {
+                const loggedInUsername = localStorage.getItem('mockinsight_current_student') || 'somchai123';
+                document.getElementById('acc-username').value = loggedInUsername;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeAccountModal() {
+            const modal = document.getElementById('account-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function previewSelectedAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('modal-avatar-preview').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function handleUpdateAccount(event) {
+            event.preventDefault();
+            const username = document.getElementById('acc-username').value.trim();
+            const fullname = document.getElementById('acc-fullname').value.trim();
+            const level = document.getElementById('acc-level').value;
+            const email = document.getElementById('acc-email').value.trim();
+            const password = document.getElementById('acc-password').value;
+            const fileInput = document.getElementById('acc-avatar-file');
+            const feedback = document.getElementById('account-feedback');
+            const saveBtn = document.getElementById('btn-save-account');
+
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span>กำลังบันทึกข้อมูล...</span>';
+
+            try {
+                let uploadedAvatarUrl = currentStudentRecord?.avatar_url || null;
+
+                // If a new file is chosen, upload directly to Supabase Storage bucket 'profile_pics'
+                if (fileInput.files && fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    const fileExt = file.name.split('.').pop();
+                    const fileName = `student_${username}_${Date.now()}.${fileExt}`;
+
+                    const { error: uploadError } = await supabaseClient.storage
+                        .from('profile_pics')
+                        .upload(fileName, file, { upsert: true });
+
+                    if (uploadError) throw uploadError;
+
+                    const { data: urlData } = supabaseClient.storage
+                        .from('profile_pics')
+                        .getPublicUrl(fileName);
+
+                    uploadedAvatarUrl = urlData.publicUrl;
+                }
+
+                const updatePayload = {
+                    fullname,
+                    level,
+                    email,
+                    password,
+                    avatar_url: uploadedAvatarUrl
+                };
+
+                const { error: updateError } = await supabaseClient
+                    .from('students')
+                    .update(updatePayload)
+                    .eq('username', username);
+
+                if (updateError) throw updateError;
+
+                feedback.textContent = 'อัปเดตข้อมูลบัญชีและบันทึกรูปลง profile_pics สำเร็จเรียบร้อย!';
+                feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 text-emerald-700 dark:text-emerald-300';
+                feedback.classList.remove('hidden');
+
+                await loadStudentProfile();
+
+                setTimeout(() => {
+                    closeAccountModal();
+                }, 1000);
+
+            } catch (err) {
+                feedback.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+                feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-rose-50 dark:bg-rose-950/60 border border-rose-200 text-rose-700 dark:text-rose-300';
+                feedback.classList.remove('hidden');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>บันทึกการเปลี่ยนแปลง</span>';
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        }
 
         function logoutStudent() {
             localStorage.removeItem('mockinsight_current_student');
-            window.location.href = 'index.html'; // กลับไปหน้าเว็บหลัก
+            window.location.href = 'index.html';
         }
 
         function startNewExam() {
-            alert('กำลังพาคุณไปที่สนามสอบจำลอง...');
             window.location.href = 'index.html#interactive-demo';
         }
     </script>
