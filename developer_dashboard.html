@@ -89,8 +89,13 @@
         <!-- Developer Welcome Banner -->
         <div class="card-gradient rounded-3xl p-6 sm:p-8 border border-cyan-200 dark:border-slate-800 shadow-xl mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div class="flex items-center gap-4 sm:gap-5">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-slate-800 to-sky-900 text-[#DEFDFF] flex items-center justify-center font-extrabold text-xl shadow-md border-2 border-white dark:border-slate-700 shrink-0">
-                    DEV
+                <div class="relative group shrink-0">
+                    <img id="dev-banner-avatar" src="https://placehold.co/100x100/1e293b/DEFDFF?text=DEV" alt="Developer Avatar"
+                        class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white dark:border-slate-700 shadow-md"
+                        onerror="this.src='https://placehold.co/100x100/1e293b/DEFDFF?text=DEV'">
+                    <button onclick="openAccountModal()" title="เปลี่ยนรูปโปรไฟล์" class="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-sm hover:bg-sky-700 cursor-pointer">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
                 <div class="space-y-1.5">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#DEFDFF] dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
@@ -99,7 +104,7 @@
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
                         ยินดีต้อนรับผู้พัฒนา: <span id="dev-email-display" class="text-sky-600 dark:text-cyan-400">dev@mockinsight.com</span>
                     </h1>
-                    <p class="text-sm text-slate-600 dark:text-slate-300">
+                    <p id="dev-role-subtitle" class="text-sm text-slate-600 dark:text-slate-300">
                         บัญชีผู้พัฒนา Developer Console
                     </p>
                 </div>
@@ -403,52 +408,82 @@
             document.getElementById('dev-acc-email').value = currentDevEmail;
             document.getElementById('dev-acc-username').value = currentDevEmail.split('@')[0];
             document.getElementById('dev-acc-fullname').value = currentDevEmail.split('@')[0];
+            await loadDevProfile();
             await loadDashboardData();
         });
 
         async function loadDashboardData() {
-            const grid = document.getElementById('exam-sets-grid');
-            const statTotal = document.getElementById('stat-total-sets');
-            const statStudents = document.getElementById('stat-total-students');
-            const searchCountLabel = document.getElementById('search-count-label');
-
             try {
-                const { data, error } = await supabaseClient
+                const { data: sets, error: setsError } = await supabaseClient
                     .from('exam_sets')
                     .select('*')
                     .order('created_at', { ascending: false });
 
-                if (error) throw error;
+                if (!setsError && sets) {
+                    allLoadedExamSets = sets;
+                    document.getElementById('stat-total-sets').textContent = `${sets.length} ชุด`;
+                    document.getElementById('search-count-label').textContent = `แสดงผลทั้งหมด ${sets.length} ชุดข้อสอบ`;
+                    populateTagDropdown();
+                    renderExamSetsUI(sets);
+                }
 
-                const { data: studentsData } = await supabaseClient
+                const { count, error: countError } = await supabaseClient
                     .from('students')
-                    .select('*');
+                    .select('*', { count: 'exact', head: true });
 
-                if (studentsData) {
-                    statStudents.textContent = `${studentsData.length} คน`;
+                if (!countError && count !== null) {
+                    document.getElementById('stat-total-students').textContent = `${count} คน`;
                 }
-
-                allLoadedExamSets = data || [];
-                statTotal.textContent = `${allLoadedExamSets.length} ชุด`;
-                searchCountLabel.textContent = `แสดงผลทั้งหมด ${allLoadedExamSets.length} ชุดข้อสอบ`;
-
-                populateTagDropdown();
-
-                if (allLoadedExamSets.length === 0) {
-                    grid.innerHTML = `
-                        <div class="text-center py-12 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
-                            <p class="text-sm font-semibold text-slate-500">ยังไม่มีชุดข้อสอบในระบบ</p>
-                            <button onclick="openExamBuilderModal()" class="mt-3 px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white cursor-pointer">สร้างข้อสอบแรกเลย</button>
-                        </div>
-                    `;
-                    return;
-                }
-
-                renderExamSetsUI(allLoadedExamSets);
-
             } catch (err) {
-                console.error("Error loading exam sets:", err);
-                statTotal.textContent = '0 ชุด';
+                console.error('Error loading dashboard data:', err);
+            }
+        }
+
+        function filterExamSetsList() {
+            const keyword = (document.getElementById('exam-search-input')?.value || '').toLowerCase().trim();
+            const selectedTag = (document.getElementById('tag-filter-select')?.value || '').toLowerCase().trim();
+
+            const filtered = allLoadedExamSets.filter(set => {
+                const matchTitle = (set.title || '').toLowerCase().includes(keyword) || (set.description || '').toLowerCase().includes(keyword);
+                const tagsArr = Array.isArray(set.tags) ? set.tags.map(t => t.replace(/^#/, '').toLowerCase()) : [];
+                const matchTag = !selectedTag || tagsArr.includes(selectedTag);
+                return matchTitle && matchTag;
+            });
+
+            document.getElementById('search-count-label').textContent = `แสดงผลทั้งหมด ${filtered.length} ชุดข้อสอบ`;
+            renderExamSetsUI(filtered);
+        }
+
+        async function deleteExamSet(setId) {
+            try {
+                await supabaseClient.from('questions').delete().eq('exam_set_id', setId);
+                const { error } = await supabaseClient.from('exam_sets').delete().eq('id', setId);
+                if (error) throw error;
+                await loadDashboardData();
+            } catch (err) {
+                console.error('ลบชุดข้อสอบไม่สำเร็จ:', err.message);
+            }
+        }
+
+        async function loadDevProfile() {
+            try {
+                const { data } = await supabaseClient.from('dev').select('*').eq('email', currentDevEmail).single();
+                if (data) {
+                    if (data.fullname) {
+                        document.getElementById('dev-email-display').textContent = data.fullname;
+                        document.getElementById('dev-acc-fullname').value = data.fullname;
+                    }
+                    if (data.role) {
+                        document.getElementById('dev-role-subtitle').textContent = `${data.role} • ${data.email}`;
+                        document.getElementById('dev-acc-role').value = data.role;
+                    }
+                    if (data.avatar_url) {
+                        document.getElementById('dev-banner-avatar').src = data.avatar_url;
+                        document.getElementById('dev-avatar-preview').src = data.avatar_url;
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading dev profile:', e);
             }
         }
 
@@ -604,28 +639,38 @@
             const feedback = document.getElementById('dev-acc-feedback');
 
             try {
-                let uploadedAvatarUrl = null;
+                let uploadedAvatarUrl = document.getElementById('dev-banner-avatar').src;
+                if (uploadedAvatarUrl.includes('placehold.co')) uploadedAvatarUrl = null;
+
                 if (fileInput.files && fileInput.files.length > 0) {
                     const file = fileInput.files[0];
                     const fileExt = file.name.split('.').pop();
-                    const fileName = `dev_${Date.now()}.${fileExt}`;
-                    const { error: uploadError } = await supabaseClient.storage.from('profile_pics').upload(fileName, file, { upsert: true });
+                    const fileName = `dev_${newEmail.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.${fileExt}`;
+                    
+                    const { error: uploadError } = await supabaseClient.storage
+                        .from('profile_pics')
+                        .upload(fileName, file, { upsert: true });
                     if (uploadError) throw uploadError;
-                    const { data: urlData } = supabaseClient.storage.from('profile_pics').getPublicUrl(fileName);
+
+                    const { data: urlData } = supabaseClient.storage
+                        .from('profile_pics')
+                        .getPublicUrl(fileName);
                     uploadedAvatarUrl = urlData.publicUrl;
                 }
 
-                const payload = { email: newEmail, password, role, fullname };
-                if (uploadedAvatarUrl) payload.avatar_url = uploadedAvatarUrl;
+                const payload = { email: newEmail, password, role, fullname, avatar_url: uploadedAvatarUrl };
 
                 const { error } = await supabaseClient
                     .from('dev')
                     .update(payload)
                     .eq('email', currentDevEmail);
                 if (error) throw error;
+
                 currentDevEmail = newEmail;
                 localStorage.setItem('mockinsight_current_dev', newEmail);
-                feedback.textContent = 'อัปเดตข้อมูล Developer และรูปโปรไฟล์สำเร็จ!';
+                await loadDevProfile();
+
+                feedback.textContent = 'อัปเดตข้อมูล Developer และบันทึกรูปลง profile_pics สำเร็จ!';
                 feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
                 feedback.classList.remove('hidden');
                 setTimeout(() => closeAccountModal(), 1000);
@@ -886,7 +931,6 @@
 
         function removeOptionFromQuestion(qIdx, oIdx) {
             if (builderQuestions[qIdx].options.length <= 2) {
-                alert('ต้องมีตัวเลือกอย่างน้อย 2 ข้อครับ');
                 return;
             }
             builderQuestions[qIdx].options.splice(oIdx, 1);
@@ -894,9 +938,7 @@
         }
 
         function removeBuilderQuestion(idx) {
-            if (!confirm('คุณต้องการลบข้อสอบข้อนี้ใช่หรือไม่?')) return;
             if (builderQuestions.length <= 1) {
-                alert('ต้องมีคำถามอย่างน้อย 1 ข้อครับ');
                 return;
             }
             builderQuestions.splice(idx, 1);
@@ -1151,7 +1193,7 @@
                 if (typeof lucide !== 'undefined') lucide.createIcons();
 
             } catch (err) {
-                alert('เปิดรายละเอียดไม่สำเร็จ: ' + err.message);
+                console.error('เปิดรายละเอียดไม่สำเร็จ:', err.message);
             }
         }
 
@@ -1307,7 +1349,6 @@
 
         function removeSubOption(qIdx, oIdx) {
             if (editingQuestionsList[qIdx].options.length <= 2) {
-                alert('ต้องมีตัวเลือกอย่างน้อย 2 ข้อครับ');
                 return;
             }
             editingQuestionsList[qIdx].options.splice(oIdx, 1);
@@ -1332,7 +1373,6 @@
         }
 
         async function deleteSubQuestion(qId, qIdx) {
-            if (!confirm('เตือนภัย: คุณต้องการลบข้อสอบข้อนี้ออกจาก Supabase ใช่หรือไม่?')) return;
             try {
                 if (qId && qId !== '' && !qId.toString().startsWith('temp_')) {
                     await supabaseClient.from('questions').delete().eq('id', qId);
@@ -1340,7 +1380,42 @@
                 editingQuestionsList.splice(qIdx, 1);
                 openExamEditor(editingExamSetId);
             } catch (err) {
-                alert('ลบไม่สำเร็จ: ' + err.message);
+                console.error('ลบไม่สำเร็จ:', err.message);
+            }
+        }
+
+        async function saveAllSubChanges() {
+            const feedback = document.getElementById('sub-feedback');
+            try {
+                for (let q of editingQuestionsList) {
+                    if (!q.question_text || !q.question_text.trim()) continue;
+                    const payload = {
+                        exam_set_id: editingExamSetId,
+                        question_text: q.question_text,
+                        question_image_url: q.question_image_url || null,
+                        audio_file_name: q.audio_file_name || null,
+                        alignment: q.alignment || 'text-left',
+                        options: q.options,
+                        correct_answer: q.correct_answer
+                    };
+
+                    if (q.id && q.id !== '' && !q.id.toString().startsWith('temp_')) {
+                        const { error } = await supabaseClient.from('questions').update(payload).eq('id', q.id);
+                        if (error) throw error;
+                    } else {
+                        const { error } = await supabaseClient.from('questions').insert([payload]);
+                        if (error) throw error;
+                    }
+                }
+
+                feedback.textContent = 'บันทึกการแก้ไขข้อสอบทั้งหมดลง Supabase สำเร็จ!';
+                feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
+                feedback.classList.remove('hidden');
+                setTimeout(() => closeExamSubView(), 1000);
+            } catch (err) {
+                feedback.textContent = 'บันทึกไม่สำเร็จ: ' + err.message;
+                feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-rose-50 text-rose-700';
+                feedback.classList.remove('hidden');
             }
         }
     </script>
