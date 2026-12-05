@@ -792,8 +792,7 @@
                     uploadedAvatarUrl = urlData.publicUrl;
                 }
 
-                const payload = { fullname, level, username, password, email };
-                if (uploadedAvatarUrl) payload.avatar_url = uploadedAvatarUrl;
+                const payload = { fullname, level, username, password, email, avatar_url: uploadedAvatarUrl };
 
                 const { error } = await supabaseClient
                     .from('students')
