@@ -70,12 +70,10 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <!-- Timer Display in Header -->
                     <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-sky-50 dark:bg-cyan-950 border border-sky-200 dark:border-cyan-800">
                         <i data-lucide="clock" class="w-4 h-4 text-sky-600 dark:text-cyan-400"></i>
                         <span id="header-timer-display" class="text-sm font-extrabold font-mono text-sky-800 dark:text-cyan-200">30:00</span>
                     </div>
-
                     <button onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 border border-cyan-200 dark:border-slate-700 cursor-pointer">
                         <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
                         <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
@@ -85,10 +83,7 @@
         </div>
     </header>
 
-    <!-- Main Exam Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-6">
-        
-        <!-- Top Horizontal Stack Line: Sections, Passages, and Questions -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-cyan-100 dark:border-slate-800 shadow-sm mb-6 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                 <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
@@ -102,16 +97,12 @@
             </div>
         </div>
 
-        <!-- Main Layout: Left Question Area | Right OMR Answer Sheet -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            <!-- Left: Full Width Question Card -->
             <div class="lg:col-span-8 space-y-6">
                 <div id="main-exam-content-box" class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-cyan-100 dark:border-slate-800 shadow-xl space-y-6">
                     <div class="text-center py-12 text-slate-400">กำลังโหลดโจทย์คำถาม...</div>
                 </div>
 
-                <!-- Footer Navigation Buttons (Hides "Previous" on first question and "Next" on final question) -->
                 <div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-cyan-100 dark:border-slate-800 shadow-sm">
                     <button type="button" id="btn-prev-question" onclick="navigateQuestion(-1)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i> ข้อก่อนหน้า
@@ -122,7 +113,6 @@
                 </div>
             </div>
 
-            <!-- Right: OMR Answer Sheet Sidebar -->
             <div class="lg:col-span-4 block space-y-6 w-full">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-cyan-100 dark:border-slate-800 shadow-xl sticky top-28 space-y-4">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -133,7 +123,6 @@
                         <span id="omr-progress-text" class="text-xs font-semibold text-sky-600 dark:text-cyan-400">0/0 ตอบแล้ว</span>
                     </div>
 
-                    <!-- OMR Answer List Container -->
                     <div id="omr-sheet-container" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1">
                         <div class="text-center py-8 text-xs text-slate-400">กำลังโหลดกระดาษคำตอบ...</div>
                     </div>
@@ -145,17 +134,14 @@
                     </div>
                 </div>
             </div>
-
         </div>
-
     </main>
 
-    <!-- Audio Announcement Elements linked to Supabase exam-assets bucket -->
+    <!-- Audio Elements linked to Supabase Bucket exam-assets -->
     <audio id="audio-half" preload="auto" src="https://gifxmiirpuzdwxuokhbq.supabase.co/storage/v1/object/public/exam-assets/halftime.mp3"></audio>
     <audio id="audio-5min" preload="auto" src="https://gifxmiirpuzdwxuokhbq.supabase.co/storage/v1/object/public/exam-assets/5mins.mp3"></audio>
     <audio id="audio-timeup" preload="auto" src="https://gifxmiirpuzdwxuokhbq.supabase.co/storage/v1/object/public/exam-assets/fulltime.mp3"></audio>
 
-    <!-- ==================== COMPLETION WIZARD MODAL ==================== -->
     <div id="completion-wizard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm transition-opacity">
         <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-cyan-200 dark:border-slate-800 text-center space-y-5">
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-600 text-white flex items-center justify-center mx-auto shadow-lg">
@@ -164,7 +150,7 @@
             <div class="space-y-1">
                 <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">ส่งข้อสอบเรียบร้อยแล้ว!</h3>
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                    คุณได้ทำข้อสอบเสร็จสิ้นหรือเวลาหมดลงแล้ว ระบบได้บันทึกคำตอบของคุณเรียบร้อย
+                    ระบบได้บันทึกคะแนน จำนวนข้อถูก และรายละเอียดลงในตาราง exam_results สำเร็จ
                 </p>
             </div>
             <div class="space-y-3 pt-2">
@@ -178,7 +164,6 @@
         </div>
     </div>
 
-    <!-- JavaScript Logic -->
     <script>
         const SUPABASE_URL = 'https://gifxmiirpuzdwxuokhbq.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
@@ -195,7 +180,7 @@
         let studentAnswers = {};
         let currentQuestionIndex = 0;
 
-        let examStartTime = null; // บันทึกเวลาที่เริ่มทำข้อสอบ
+        let examStartTime = null;
         let totalTimeSeconds = 30 * 60;
         let remainingSeconds = 30 * 60;
         let timerInterval = null;
@@ -203,7 +188,7 @@
         let fiveMinTriggered = false;
 
         window.addEventListener('DOMContentLoaded', async () => {
-            examStartTime = new Date(); // บันทึกเวลาเริ่มต้น ณ ขณะเปิดห้องสอบ
+            examStartTime = new Date();
             const urlParams = new URLSearchParams(window.location.search);
             examSetId = urlParams.get('id');
 
@@ -243,41 +228,22 @@
                 {
                     id: 'mock-sec-1',
                     question_type: 'section',
-                    section_title: 'ตอนที่ 1: ข้อสอบคณิตศาสตร์ขั้นสูง',
-                    question_text: 'ตอนที่ 1: ข้อสอบคณิตศาสตร์ขั้นสูง'
-                },
-                {
-                    id: 'mock-ins-1',
-                    question_type: 'instruction',
-                    question_text: '**Passage 1:** กำหนดให้ $f(x) = x^2 + 2x - 3$ สำหรับทุกจำนวนจริง $x$'
+                    section_title: 'ตอนที่ 1: คณิตศาสตร์ขั้นสูง',
+                    question_text: 'ตอนที่ 1: คณิตศาสตร์ขั้นสูง'
                 },
                 {
                     id: 'mock-q-1',
                     question_type: 'multiple',
-                    question_text: '1. จงหาค่าของ $f(3)$',
+                    question_text: '1. จงหาค่าของ $3 + 5$',
                     score: 2.5,
                     alignment: 'text-left',
                     options: [
-                        { key: 'ก', text: '10' },
-                        { key: 'ข', text: '12' },
-                        { key: 'ค', text: '15' },
-                        { key: 'ง', text: '18' }
+                        { key: 'ก', text: '7' },
+                        { key: 'ข', text: '8' },
+                        { key: 'ค', text: '9' },
+                        { key: 'ง', text: '10' }
                     ],
-                    correct_answer: 'ก'
-                },
-                {
-                    id: 'mock-q-2',
-                    question_type: 'multiple',
-                    question_text: '2. รากของสมการ $f(x) = 0$ คือข้อใด?',
-                    score: 2.5,
-                    alignment: 'text-left',
-                    options: [
-                        { key: 'ก', text: '-3 และ 1' },
-                        { key: 'ข', text: '-1 และ 3' },
-                        { key: 'ค', text: '3 และ 1' },
-                        { key: 'ง', text: '-3 และ -1' }
-                    ],
-                    correct_answer: 'ก'
+                    correct_answer: 'ข'
                 }
             ];
 
@@ -294,31 +260,19 @@
 
         function formatRichText(rawText) {
             if (!rawText) return '';
-            let html = rawText
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-            html = html.replace(/__(.*?)__/g, '<u>$1</u>');
-            html = html.replace(/~~(.*?)~~/g, '<s>$1</s>');
-            return html;
+            let html = rawText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
         }
 
         function renderMath(el) {
             try {
                 if (window.renderMathInElement && el) {
                     window.renderMathInElement(el, {
-                        delimiters: [
-                            {left: '$$', right: '$$', display: true},
-                            {left: '$', right: '$', display: false}
-                        ],
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
                         throwOnError: false
                     });
                 }
-            } catch (e) {
-                console.warn('KaTeX render warning:', e);
-            }
+            } catch (e) {}
         }
 
         function startCountdownTimer() {
@@ -332,7 +286,6 @@
                     alert('หมดเวลาทำข้อสอบแล้ว!');
                     submitExamFinal();
                 }
-
                 if (!halfTimeTriggered && remainingSeconds === Math.floor(totalTimeSeconds / 2)) {
                     halfTimeTriggered = true;
                     playAudioAnnouncement('half');
@@ -341,7 +294,6 @@
                     fiveMinTriggered = true;
                     playAudioAnnouncement('5min');
                 }
-
                 updateTimerDisplay();
             }, 1000);
             updateTimerDisplay();
@@ -350,9 +302,8 @@
         function updateTimerDisplay() {
             const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
             const secs = String(remainingSeconds % 60).padStart(2, '0');
-            const timeStr = `${mins}:${secs}`;
-            const headerEl = document.getElementById('header-timer-display');
-            if (headerEl) headerEl.textContent = timeStr;
+            const el = document.getElementById('header-timer-display');
+            if (el) el.textContent = `${mins}:${secs}`;
         }
 
         function playAudioAnnouncement(type) {
@@ -365,39 +316,22 @@
         function renderHorizontalStackLine() {
             const container = document.getElementById('horizontal-stack-line');
             if (!container) return;
-
-            let qNum = 0;
-            let answeredCount = 0;
-            let totalQuestions = 0;
+            let qNum = 0, answeredCount = 0, totalQuestions = 0;
 
             container.innerHTML = examItemsList.map((item, idx) => {
-                const isSec = item.question_type === 'section';
-                const isIns = item.question_type === 'instruction';
-
-                if (isSec) {
-                    return `<span class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 shrink-0">📑 ${item.section_title || item.question_text || 'ตอน'}</span>`;
+                if (item.question_type === 'section') {
+                    return `<span class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 shrink-0">📑 ${item.section_title || item.question_text}</span>`;
                 }
-                if (isIns) {
+                if (item.question_type === 'instruction') {
                     const isActive = idx === currentQuestionIndex;
-                    return `
-                        <button type="button" onclick="jumpToQuestion(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${isActive ? 'bg-amber-600 text-white shadow-md ring-2 ring-amber-300' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 hover:bg-amber-200'}">
-                            📌 Passage
-                        </button>
-                    `;
+                    return `<button type="button" onclick="jumpToQuestion(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${isActive ? 'bg-amber-600 text-white' : 'bg-amber-100 text-amber-800'}">📌 Passage</button>`;
                 }
-
                 qNum++;
                 totalQuestions++;
                 const isAns = studentAnswers[idx] !== undefined && studentAnswers[idx] !== '';
                 if (isAns) answeredCount++;
-
                 const isActive = idx === currentQuestionIndex;
-
-                return `
-                    <button type="button" onclick="jumpToQuestion(${idx})" class="w-10 h-10 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center justify-center ${isActive ? 'bg-sky-600 text-white shadow-md ring-2 ring-sky-300' : (isAns ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200')}">
-                        ${qNum}
-                    </button>
-                `;
+                return `<button type="button" onclick="jumpToQuestion(${idx})" class="w-10 h-10 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center justify-center ${isActive ? 'bg-sky-600 text-white shadow-md' : (isAns ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-700')}">${qNum}</button>`;
             }).join('');
 
             document.getElementById('answered-count-badge').textContent = `ตอบแล้ว ${answeredCount}/${totalQuestions} ข้อ`;
@@ -406,36 +340,22 @@
         function renderOMRAnswerSheet() {
             const container = document.getElementById('omr-sheet-container');
             if (!container) return;
+            let qNum = 0, answeredCount = 0, totalValidQuestions = 0, html = '';
 
-            let qNum = 0;
-            let answeredCount = 0;
-            let totalValidQuestions = 0;
-
-            let html = '';
             examItemsList.forEach((item, idx) => {
                 if (item.question_type === 'section') {
-                    html += `<div class="pt-3 pb-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">📑 ${item.section_title || item.question_text}</div>`;
+                    html += `<div class="pt-3 pb-1 text-xs font-bold text-indigo-600">📑 ${item.section_title || item.question_text}</div>`;
                     return;
                 }
                 if (item.question_type === 'instruction') {
-                    const isActive = idx === currentQuestionIndex;
-                    html += `
-                        <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border ${isActive ? 'border-amber-500 ring-1 ring-amber-400' : 'border-amber-200 dark:border-amber-800'} flex items-center justify-between cursor-pointer" onclick="jumpToQuestion(${idx})">
-                            <span class="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">📌 Passage (คลิกดูเนื้อหา)</span>
-                            <span class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">อ่านโจทย์</span>
-                        </div>
-                    `;
+                    html += `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950 cursor-pointer" onclick="jumpToQuestion(${idx})">📌 Passage</div>`;
                     return;
                 }
-
                 qNum++;
                 totalValidQuestions++;
                 const currentAns = studentAnswers[idx] || '';
                 if (currentAns !== '') answeredCount++;
-
-                const hasOptions = Array.isArray(item.options) && item.options.length > 0;
-                const qType = item.question_type || (hasOptions ? 'multiple' : 'fill');
-                const opts = hasOptions ? item.options : [{key:'ก'}, {key:'ข'}, {key:'ค'}, {key:'ง'}];
+                const opts = Array.isArray(item.options) && item.options.length > 0 ? item.options : [{key:'ก'}, {key:'ข'}, {key:'ค'}, {key:'ง'}];
 
                 html += `
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
@@ -443,33 +363,15 @@
                             <span>ข้อ ${qNum}</span>
                             <span class="text-[11px] text-sky-600">${currentAns ? `ตอบ: ${currentAns}` : 'ยังไม่ตอบ'}</span>
                         </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${opts.map(opt => `<button type="button" onclick="saveAnswerAndRefresh(${idx}, '${opt.key}')" class="w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${currentAns === opt.key ? 'bg-sky-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200'}">${opt.key}</button>`).join('')}
+                        </div>
+                    </div>
                 `;
-
-                if (qType === 'multiple') {
-                    html += `<div class="flex flex-wrap items-center gap-1.5">`;
-                    opts.forEach(opt => {
-                        const isSelected = currentAns === opt.key;
-                        html += `
-                            <button type="button" onclick="saveAnswerAndRefresh(${idx}, '${opt.key}')" 
-                                class="w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${isSelected ? 'bg-sky-600 text-white shadow-sm ring-1 ring-sky-300' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-sky-50'}">
-                                ${opt.key}
-                            </button>
-                        `;
-                    });
-                    html += `</div>`;
-                } else {
-                    html += `
-                        <input type="text" value="${currentAns}" oninput="saveAnswerAndRefresh(${idx}, this.value)" 
-                            placeholder="พิมพ์คำตอบ..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-sky-700 outline-none">
-                    `;
-                }
-
-                html += `</div>`;
             });
 
             container.innerHTML = html;
             document.getElementById('omr-progress-text').textContent = `${answeredCount}/${totalValidQuestions} ตอบแล้ว`;
-
             const submitWrapper = document.getElementById('final-submit-wrapper');
             if (totalValidQuestions > 0 && answeredCount === totalValidQuestions) {
                 submitWrapper.classList.remove('hidden');
@@ -480,30 +382,14 @@
 
         function renderActiveQuestionCard() {
             const container = document.getElementById('main-exam-content-box');
-            if (!container) return;
-
-            if (examItemsList.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-slate-400">ไม่พบรายการข้อสอบ</div>`;
-                return;
-            }
+            if (!container || examItemsList.length === 0) return;
 
             const item = examItemsList[currentQuestionIndex] || examItemsList[0];
             const isSec = item.question_type === 'section';
             const isIns = item.question_type === 'instruction';
 
-            // Manage Previous and Next button visibility based on position
-            const btnPrev = document.getElementById('btn-prev-question');
-            const btnNext = document.getElementById('btn-next-question');
-            if (currentQuestionIndex === 0) {
-                btnPrev.classList.add('hidden');
-            } else {
-                btnPrev.classList.remove('hidden');
-            }
-            if (currentQuestionIndex === examItemsList.length - 1) {
-                btnNext.classList.add('hidden');
-            } else {
-                btnNext.classList.remove('hidden');
-            }
+            document.getElementById('btn-prev-question').classList.toggle('hidden', currentQuestionIndex === 0);
+            document.getElementById('btn-next-question').classList.toggle('hidden', currentQuestionIndex === examItemsList.length - 1);
 
             let currentSectionTitle = '';
             for (let i = currentQuestionIndex; i >= 0; i--) {
@@ -513,87 +399,28 @@
                 }
             }
 
-            let qNumberDisplay = '';
-            if (!isSec && !isIns) {
-                let count = 0;
-                for (let i = 0; i <= currentQuestionIndex; i++) {
-                    if (examItemsList[i].question_type !== 'section' && examItemsList[i].question_type !== 'instruction') {
-                        count++;
-                    }
-                }
-                qNumberDisplay = `ข้อที่ ${count}`;
-            }
-
             const currentAns = studentAnswers[currentQuestionIndex] || '';
-            const alignment = item.alignment || 'text-left';
-            const hasOptions = Array.isArray(item.options) && item.options.length > 0;
-            const qType = item.question_type || (hasOptions ? 'multiple' : 'fill');
-            const opts = hasOptions ? item.options : [{key:'ก'}, {key:'ข'}, {key:'ค'}, {key:'ง'}];
+            const opts = Array.isArray(item.options) && item.options.length > 0 ? item.options : [{key:'ก', text:''}, {key:'ข', text:''}, {key:'ค', text:''}, {key:'ง', text:''}];
 
             let html = `
                 <div class="space-y-4">
-                    ${currentSectionTitle ? `
-                        <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold text-indigo-900 dark:text-indigo-200">
-                            📑 ${currentSectionTitle}
-                        </div>
-                    ` : ''}
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cyan-100 dark:border-slate-800">
-                        <span class="px-3 py-1 rounded-full text-xs font-bold ${isIns ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' : 'bg-[#DEFDFF] dark:bg-cyan-950 text-sky-800 dark:text-cyan-300'}">
-                            ${isSec ? 'หัวข้อตอน' : (isIns ? '📌 Passage / ข้อความประกอบบทความ' : qNumberDisplay)}
-                        </span>
-                        ${item.score ? `<span class="text-xs font-semibold text-slate-500">คะแนน: ${item.score} คะแนน</span>` : ''}
+                    ${currentSectionTitle ? `<div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-900">📑 ${currentSectionTitle}</div>` : ''}
+                    <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+                        ${formatRichText(item.question_text || '')}
                     </div>
-
-                    <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed ${alignment}">
-                        ${formatRichText(item.section_title || item.question_text || '')}
-                    </div>
-
-                    ${item.question_image_url ? `
-                        <div class="py-2 text-center">
-                            <img src="${item.question_image_url}" alt="Question Image" class="max-h-80 rounded-2xl border border-cyan-100 dark:border-slate-800 mx-auto object-contain shadow-sm">
-                        </div>
-                    ` : ''}
-
-                    ${item.audio_file_name ? `
-                        <div class="p-4 rounded-2xl bg-sky-50 dark:bg-cyan-950/50 border border-sky-200 dark:border-cyan-800 flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2">
-                                <i data-lucide="volume-2" class="w-5 h-5 text-sky-600"></i>
-                                <span class="text-xs font-bold text-sky-900 dark:text-cyan-200">ไฟล์เสียงประกอบโจทย์</span>
-                            </div>
-                            <audio controls src="${item.audio_file_name}" class="h-10"></audio>
-                        </div>
-                    ` : ''}
             `;
 
             if (!isSec && !isIns) {
-                if (qType === 'multiple') {
-                    html += `
-                        <div class="space-y-3 pt-2">
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">เลือกคำตอบ (ฝนคำตอบที่ถูกต้อง):</label>
-                            ${opts.map(opt => {
-                                const isSelected = currentAns === opt.key;
-                                return `
-                                    <button type="button" onclick="saveAnswerAndRefresh(${currentQuestionIndex}, '${opt.key}')" 
-                                        class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 cursor-pointer ${isSelected ? 'border-sky-500 bg-sky-50/80 dark:bg-cyan-950/60 ring-2 ring-sky-500/20 shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-sky-50/40'}">
-                                        <span class="w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 transition-colors ${isSelected ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">
-                                            ${opt.key}
-                                        </span>
-                                        <span class="text-sm font-medium text-slate-800 dark:text-slate-200">${opt.text || ''}</span>
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
-                    `;
-                } else {
-                    html += `
-                        <div class="space-y-2 pt-2">
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">พิมพ์คำตอบของคุณ:</label>
-                            <input type="text" value="${currentAns}" oninput="saveAnswerAndRefresh(${currentQuestionIndex}, this.value)" 
-                                placeholder="พิมพ์คำตอบที่นี่..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-sky-700 outline-none">
-                        </div>
-                    `;
-                }
+                html += `
+                    <div class="space-y-3 pt-2">
+                        ${opts.map(opt => `
+                            <button type="button" onclick="saveAnswerAndRefresh(${currentQuestionIndex}, '${opt.key}')" class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 cursor-pointer ${currentAns === opt.key ? 'border-sky-500 bg-sky-50 dark:bg-cyan-950 ring-2 ring-sky-500/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'}">
+                                <span class="w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 ${currentAns === opt.key ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${opt.key}</span>
+                                <span class="text-sm font-medium text-slate-800 dark:text-slate-200">${opt.text || ''}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
             }
 
             html += `</div>`;
@@ -626,10 +453,9 @@
 
         async function submitExamFinal() {
             if (timerInterval) clearInterval(timerInterval);
-            const examEndTime = new Date(); // เวลาที่ทำเสร็จ
+            const examEndTime = new Date();
             const timeSpentSeconds = Math.round((examEndTime - examStartTime) / 1000);
 
-            // คำนวณคะแนนและสถิติรายข้อ
             let correctCount = 0;
             let totalValidQuestions = 0;
             let questionDetails = [];
@@ -656,29 +482,20 @@
                 });
             });
 
-            const totalScore = questionDetails.reduce((sum, q) => sum + q.scoreEarned, 0);
-            const maxPossibleScore = questionDetails.reduce((sum, q) => sum + q.maxScore, 0) || (totalValidQuestions * 1.0);
-            const percentage = maxPossibleScore > 0 ? parseFloat(((totalScore / maxPossibleScore) * 100).toFixed(2)) : 0;
-
             const currentStudentUsername = localStorage.getItem('mockinsight_current_student') || 'somchai123';
+            const currentPart = examItemsList.find(i => i.question_type === 'section')?.section_title || 'ตอนที่ 1';
 
-            // บันทึกลงตาราง exam_results ใน Supabase
             if (supabaseClient && examSetId) {
                 try {
                     const resultPayload = {
-                        student_id: currentStudentUsername, // หรือ uuid ถ้าระบบใช้ uuid
-                        username: currentStudentUsername,
+                        student_id: currentStudentUsername,
                         exam_set_id: examSetId,
-                        title: examSetInfo.title || 'ชุดข้อสอบจำลอง',
-                        score: totalScore,
-                        total_score: maxPossibleScore,
-                        percentage: percentage,
                         correct_count: correctCount,
                         total_questions: totalValidQuestions,
-                        time: timeSpentSeconds,
                         submitted_at: examEndTime.toISOString(),
+                        time: timeSpentSeconds,
                         question_details: questionDetails,
-                        part: examItemsList.find(i => i.question_type === 'section')?.section_title || 'ตอนที่ 1'
+                        part: currentPart
                     };
 
                     await supabaseClient.from('exam_results').insert([resultPayload]);
@@ -694,8 +511,7 @@
         }
 
         function goToAnalyticsPage() {
-            const titleEnc = encodeURIComponent(examSetInfo.title || 'ข้อสอบจำลอง MockInsight');
-            window.location.href = `student_analytics.html?title=${titleEnc}`;
+            window.location.href = `student_analytics.html?id=${encodeURIComponent(examSetId || '')}&title=${encodeURIComponent(examSetInfo.title)}`;
         }
 
         function goToDashboard() {
