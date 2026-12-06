@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MockInsight - เตรียมตัวก่อนสอบ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        html.dark body {
+            background-color: #090d16;
+            color: #f8fafc;
+        }
+        .card-gradient {
+            background: linear-gradient(145deg, rgba(222, 253, 255, 0.6) 0%, rgba(255, 255, 255, 0.95) 100%);
+        }
+        html.dark .card-gradient {
+            background: linear-gradient(145deg, rgba(14, 34, 56, 0.7) 0%, rgba(15, 23, 42, 0.95) 100%);
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(222, 253, 255, 0.8);
+        }
+        html.dark .glass-nav {
+            background: rgba(9, 13, 22, 0.85);
+            border-bottom: 1px solid rgba(30, 58, 95, 0.5);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-slate-900 dark:selection:bg-cyan-800 dark:selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="timer" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                            Mock<span class="text-sky-600 dark:text-cyan-400">Insight</span>
+                        </span>
+                        <span class="block text-[11px] text-sky-700 dark:text-cyan-300 font-semibold">Exam Preparation</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 border border-cyan-200 dark:border-slate-700 cursor-pointer" title="สลับโหมดสี">
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                        <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                    </button>
+                    <a href="student_dashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 border border-slate-200 dark:border-slate-700">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>ย้อนกลับ</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-6">
+        
+        <div class="card-gradient rounded-3xl p-6 sm:p-10 border border-cyan-200 dark:border-slate-800 shadow-xl space-y-6">
+            
+            <div class="text-center space-y-2 pb-6 border-b border-cyan-100 dark:border-slate-800">
+                <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-[#DEFDFF] dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 border border-cyan-200">
+                    คำแนะนำก่อนเริ่มทำข้อสอบ
+                </span>
+                <h1 id="exam-title-display" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+                    กำลังโหลดข้อมูลข้อสอบ...
+                </h1>
+                <p id="exam-desc-display" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg mx-auto">
+                    โปรดอ่านคำชี้แจงและข้อควรระวังให้ครบถ้วนก่อนกดเริ่มทำข้อสอบจริงในห้องสอบ (Exam Room)
+                </p>
+            </div>
+
+            <!-- Exam Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-cyan-100 dark:border-slate-800 shadow-sm">
+                    <span class="text-xs text-slate-500 block mb-1">จำนวนข้อทั้งหมด</span>
+                    <strong id="stat-q-count" class="text-lg sm:text-xl font-extrabold text-sky-600 dark:text-cyan-400">-- ข้อ</strong>
+                </div>
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-cyan-100 dark:border-slate-800 shadow-sm">
+                    <span class="text-xs text-slate-500 block mb-1">เวลาสอบ</span>
+                    <strong id="stat-time" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">-- นาที</strong>
+                </div>
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-cyan-100 dark:border-slate-800 shadow-sm">
+                    <span class="text-xs text-slate-500 block mb-1">คะแนนรวม</span>
+                    <strong id="stat-score" class="text-lg sm:text-xl font-extrabold text-emerald-600">-- คะแนน</strong>
+                </div>
+            </div>
+
+            <!-- Important Warnings Box -->
+            <div class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-3">
+                <h3 class="text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0"></i>
+                    <span>ข้อควรปฏิบัติและคำเตือนสำคัญ:</span>
+                </h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-disc list-inside leading-relaxed">
+                    <li><strong>ควรทำให้เหมือนสอบจริง:</strong> นั่งในที่สงบ ปิดเสียงแจ้งเตือนโทรศัพท์ และจัดเตรียมกระดาษทดให้พร้อม</li>
+                    <li><strong>การจับเวลา:</strong> เมื่อกดเข้าห้องสอบ ระบบจะเริ่มนับถอยหลังทันที และมีเสียงเตือนเมื่อถึงครึ่งทางและเหลือ 5 นาที</li>
+                    <li><strong>การนำทางข้อสอบ:</strong> ในข้อแรกสุดจะไม่มีปุ่ม "ข้อก่อนหน้า" และในข้อสุดท้ายจะไม่มีปุ่ม "ข้อถัดไป" เพื่อความสมจริง</li>
+                    <li><strong>การส่งคำตอบ:</strong> เมื่อหมดเวลา หรือเมื่อตอบครบทุกข้อ ปุ่มส่งคำตอบสุดท้ายจะปรากฏขึ้นอัตโนมัติ</li>
+                </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-cyan-100 dark:border-slate-800">
+                <a href="student_dashboard.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>ย้อนกลับแดชบอร์ด</span>
+                </a>
+                <button type="button" onclick="startExamSession()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-lg shadow-sky-500/20 transition-all cursor-pointer">
+                    <i data-lucide="play-circle" class="w-5 h-5"></i>
+                    <span>เข้าสู่ห้องสอบจริง (Start Exam Room)</span>
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+        const SUPABASE_URL = 'https://gifxmiirpuzdwxuokhbq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
+        let supabaseClient = null;
+        try {
+            if (window.supabase) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (e) {}
+
+        let examSetId = null;
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            examSetId = urlParams.get('id');
+
+            if (!examSetId || !supabaseClient) {
+                document.getElementById('exam-title-display').textContent = 'ข้อสอบคณิตศาสตร์และวิทยาศาสตร์ ชุดที่ 1';
+                document.getElementById('exam-desc-display').textContent = 'ฝึกทักษะคำนวณและตรรกะขั้นสูง พร้อมระบบวิเคราะห์เวลาแยกข้อ';
+                document.getElementById('stat-q-count').textContent = '4 ข้อ';
+                document.getElementById('stat-time').textContent = '30 นาที';
+                document.getElementById('stat-score').textContent = '10 คะแนน';
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            try {
+                const { data: setObj, error: setError } = await supabaseClient
+                    .from('exam_sets')
+                    .select('*')
+                    .eq('id', examSetId)
+                    .single();
+
+                if (setError || !setObj) throw setError;
+
+                document.getElementById('exam-title-display').textContent = setObj.title;
+                document.getElementById('exam-desc-display').textContent = setObj.description || 'ไม่มีคำอธิบายชุดข้อสอบ';
+                document.getElementById('stat-time').textContent = `${setObj.time || 30} นาที`;
+
+                const { data: questionsList } = await supabaseClient
+                    .from('questions')
+                    .select('*')
+                    .eq('exam_set_id', examSetId);
+
+                const validQs = (questionsList || []).filter(q => q.question_type !== 'section' && q.question_type !== 'instruction');
+                const totalScore = validQs.reduce((sum, q) => sum + (parseFloat(q.score) || 1.0), 0);
+
+                document.getElementById('stat-q-count').textContent = `${validQs.length} ข้อ`;
+                document.getElementById('stat-score').textContent = `${totalScore} คะแนน`;
+            } catch (err) {
+                document.getElementById('exam-title-display').textContent = 'ข้อสอบจำลอง MockInsight';
+                document.getElementById('stat-q-count').textContent = '4 ข้อ';
+                document.getElementById('stat-time').textContent = '30 นาที';
+                document.getElementById('stat-score').textContent = '10 คะแนน';
+            }
+
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+
+        function startExamSession() {
+            if (examSetId) {
+                window.location.href = `exam_room.html?id=${encodeURIComponent(examSetId)}`;
+            } else {
+                window.location.href = `exam_room.html`;
+            }
+        }
+    </script>
+</body>
+</html>
