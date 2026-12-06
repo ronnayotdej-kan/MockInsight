@@ -915,7 +915,8 @@
                     const qType = isQuestion ? (q.question_type || 'multiple') : (isSection ? 'section' : 'instruction');
 
                     const rawTagsInput = q.question_tags_input || '';
-                    const parsedTags = rawTagsInput ? rawTagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0) : [];
+                    // Since question_tags column is of type 'text' in your Supabase table, save as a plain string
+                    const tagsStringValue = rawTagsInput.trim();
 
                     const payload = {
                         exam_set_id: editingExamSetId,
@@ -923,8 +924,8 @@
                         section_title: isSection ? currentSectionName : (q.section_title || currentSectionName),
                         order_index: i + 1,
                         question_text: q.question_text,
-                        question_description: parsedTags[0] || '',
-                        question_tags: parsedTags,
+                        question_description: tagsStringValue.split(',')[0]?.trim() || '',
+                        question_tags: tagsStringValue,
                         score: isQuestion ? (parseFloat(q.score) || 1.0) : 0,
                         alignment: q.alignment || 'text-left',
                         options: (isQuestion && qType === 'multiple') ? q.options : [],
