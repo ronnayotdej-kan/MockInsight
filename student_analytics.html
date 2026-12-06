@@ -199,7 +199,14 @@
             }
 
             try {
-                let query = supabaseClient.from('exam_results').select('*').eq('student_id', currentStudentUsername);
+                // Fetch student id or use username/id directly as student_id
+                let targetStudentId = currentStudentUsername;
+                const { data: stObj } = await supabaseClient.from('students').select('id, username').eq('username', currentStudentUsername).single();
+                if (stObj && stObj.id) {
+                    targetStudentId = stObj.id;
+                }
+
+                let query = supabaseClient.from('exam_results').select('*').eq('student_id', targetStudentId);
                 if (examSetId) query = query.eq('exam_set_id', examSetId);
                 
                 const { data: results, error } = await query.order('submitted_at', { ascending: false }).limit(1);
