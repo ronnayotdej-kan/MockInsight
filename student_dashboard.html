@@ -104,36 +104,10 @@
                     <i data-lucide="users" class="w-4 h-4 text-sky-600"></i>
                     <span>นักเรียนทั้งหมด</span>
                 </button>
-                <a href="index.html#interactive-demo" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 shadow-md shadow-sky-500/20 transition-all cursor-pointer">
-                    <i data-lucide="play" class="w-4 h-4"></i>
-                    <span>เริ่มทำข้อสอบจับเวลา</span>
-                </a>
             </div>
         </div>
 
-        <!-- ==================== STUDENT ANNOUNCEMENTS STACK ==================== -->
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-amber-200/70 dark:border-slate-800 shadow-sm space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-                        <i data-lucide="bell" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white">ประกาศและข่าวสารสำหรับนักเรียน</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">ประกาศเฉพาะสำหรับนักเรียน (Target: students หรือ all)</p>
-                    </div>
-                </div>
-                <a href="announcement_stack.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">
-                    <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-600"></i> ดูประกาศทั้งหมด
-                </a>
-            </div>
-
-            <div id="student-announcements-stack" class="space-y-3">
-                <div class="text-center py-6 text-xs text-slate-400">กำลังโหลดประกาศสำหรับนักเรียน...</div>
-            </div>
-        </div>
-
-        <!-- ==================== HORIZONTAL TASKBAR TABS ==================== -->
+        <!-- Horizontal Taskbar Tabs -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-cyan-100 dark:border-slate-800 shadow-sm space-y-6">
             
             <!-- Tab Buttons Taskbar -->
@@ -161,7 +135,6 @@
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
                     <input id="tab-search-input" type="text" oninput="handleTabSearch()" placeholder="ค้นหาข้อสอบในหมวดนี้..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none text-slate-900 dark:text-white font-medium">
                 </div>
-                <!-- Multi-Tag Stack Filter -->
                 <div class="flex flex-col gap-1.5">
                     <div class="flex items-center gap-1.5 flex-wrap" id="selected-tags-badge-container"></div>
                     <select id="tag-filter-select" onchange="addSelectedTagFilter(this)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-300 outline-none">
@@ -178,70 +151,30 @@
             <!-- Pagination Controls (1, 2, 3...) -->
             <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <span id="tab-pagination-info" class="text-xs font-medium text-slate-500">กำลังแสดงหน้า 1</span>
-                <div id="tab-pagination-buttons" class="flex flex-wrap items-center gap-1.5">
-                    <!-- Page 1, 2, 3... buttons -->
-                </div>
+                <div id="tab-pagination-buttons" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
 
         </div>
 
     </main>
 
-    <!-- ==================== ALL STUDENTS MODAL (DIRECTORY) ==================== -->
-    <div id="all-students-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-cyan-200 dark:border-slate-800 relative my-auto max-h-[85vh] flex flex-col transform transition-all scale-95 opacity-0" id="all-students-modal-content">
-            <button type="button" onclick="closeAllStudentsModal()" class="absolute top-6 right-6 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer z-10">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="flex items-center gap-3.5 mb-5 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#DEFDFF] to-sky-300 dark:from-sky-900 dark:to-cyan-800 text-sky-900 dark:text-cyan-200 flex items-center justify-center font-bold shadow-sm">
-                    <i data-lucide="users" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DEFDFF] dark:bg-cyan-950 text-sky-800 dark:text-cyan-300">Student Directory</span>
-                    <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">รายชื่อนักเรียนทั้งหมดในระบบ</h3>
-                </div>
-            </div>
-
-            <!-- Search Bar & Level Filter inside Modal -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 shrink-0">
-                <div class="relative">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-                    <input id="directory-search-input" type="text" oninput="filterDirectoryStudents()" placeholder="ค้นหาด้วยชื่อ หรือ Username..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none text-slate-900 dark:text-white font-medium">
-                </div>
-                <div>
-                    <select id="directory-level-select" onchange="filterDirectoryStudents()" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-300 outline-none font-semibold">
-                        <option value="">-- กรองตามระดับชั้นทั้งหมด --</option>
-                        <option value="ประถมปลาย">ประถมปลาย</option>
-                        <option value="มัธยมต้น">มัธยมต้น</option>
-                        <option value="มัธยมปลาย">มัธยมปลาย</option>
-                        <option value="มหาวิทยาลัย">มหาวิทยาลัย</option>
-                        <option value="ไม่ประสงค์">ไม่ประสงค์</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="overflow-y-auto flex-1 pr-1 space-y-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" id="directory-students-list">
-                <div class="text-center py-12 text-xs text-slate-400">กำลังโหลดรายชื่อนักเรียนจาก Supabase...</div>
-            </div>
-        </div>
-    </div>
-
     <!-- JavaScript Logic -->
     <script>
         const SUPABASE_URL = 'https://gifxmiirpuzdwxuokhbq.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let supabaseClient = null;
+        try {
+            if (window.supabase) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (e) {}
 
         let currentStudentUsername = localStorage.getItem('mockinsight_current_student') || 'somchai123';
         let currentStudentData = null;
-        let activeTab = 'favorites'; // 'favorites' | 'all' | 'history'
-        
+        let activeTab = 'favorites';
         let allExamSets = [];
-        let studentFavorites = []; // Loaded from Supabase 'fev' column
-        let studentHistory = []; 
-        let allSystemStudents = [];
+        let studentFavorites = [];
+        let studentHistory = [];
         let activeSelectedTags = [];
         let tabCurrentPage = 1;
         let tabItemsPerPage = 4;
@@ -250,161 +183,14 @@
             document.documentElement.classList.toggle('dark');
         }
 
-        async function openAllStudentsModal() {
-            const modal = document.getElementById('all-students-modal');
-            const content = document.getElementById('all-students-modal-content');
-            if (!modal || !content) return;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => {
-                content.classList.remove('scale-95', 'opacity-0');
-                content.classList.add('scale-100', 'opacity-100');
-            }, 10);
-
-            try {
-                const { data, error } = await supabaseClient.from('students').select('*');
-                if (error) throw error;
-                allSystemStudents = data || [];
-                renderDirectoryStudents(allSystemStudents);
-            } catch (err) {
-                const listEl = document.getElementById('directory-students-list');
-                if (listEl) {
-                    listEl.innerHTML = `<div class="text-center py-12 text-rose-500 text-xs">เกิดข้อผิดพลาดในการโหลดรายชื่อนักเรียน: ${err.message}</div>`;
-                }
-            }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function closeAllStudentsModal() {
-            const modal = document.getElementById('all-students-modal');
-            const content = document.getElementById('all-students-modal-content');
-            if (modal && content) {
-                content.classList.remove('scale-100', 'opacity-100');
-                content.classList.add('scale-95', 'opacity-0');
-                setTimeout(() => {
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                }, 200);
-            }
-        }
-
-        function formatRichText(rawText) {
-            if (!rawText) return '';
-            let html = rawText
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-            html = html.replace(/__(.*?)__/g, '<u>$1</u>');
-            html = html.replace(/~~(.*?)~~/g, '<s>$1</s>');
-            return html;
-        }
-
         window.addEventListener('DOMContentLoaded', async () => {
             await loadStudentDashboardData();
-            await loadStudentAnnouncements();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         });
 
-        async function loadStudentAnnouncements() {
-            const container = document.getElementById('student-announcements-stack');
-            if (!container) return;
-
-            try {
-                const { data, error } = await supabaseClient
-                    .from('announcement')
-                    .select('*')
-                    .order('created_at', { ascending: false });
-
-                if (error) throw error;
-                const announcements = data || [];
-
-                // นักเรียนเห็นเฉพาะ target_audience เป็น 'students' หรือ 'all' เท่านั้น
-                const studentAnnouncements = announcements.filter(ann => {
-                    const aud = (ann.target_audience || 'all').toLowerCase();
-                    return aud === 'students' || aud === 'all';
-                });
-
-                if (studentAnnouncements.length === 0) {
-                    container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">ยังไม่มีประกาศสำหรับนักเรียนในขณะนี้</div>`;
-                    return;
-                }
-
-                container.innerHTML = studentAnnouncements.slice(0, 3).map(ann => {
-                    const dateStr = ann.created_at ? new Date(ann.created_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-                    const alignClass = ann.alignment || 'text-left';
-                    const displayTitle = ann.title || (ann.context ? ann.context.slice(0, 50) + '...' : 'ประกาศ');
-                    return `
-                        <div class="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/60 space-y-1.5 ${alignClass}">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-white">${ann.target_audience || 'all'}</span>
-                                <span class="text-xs font-mono text-slate-400">📅 ${dateStr}</span>
-                                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300">👤 ${ann.created_by || 'dev001'}</span>
-                            </div>
-                            <h4 class="text-sm font-bold text-slate-900 dark:text-white">${displayTitle}</h4>
-                            <div class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${formatRichText(ann.context || '')}</div>
-                            ${ann.image_url ? `<div class="pt-2"><img src="${ann.image_url}" class="max-h-48 rounded-xl border border-amber-200 dark:border-amber-800 object-contain mx-auto"></div>` : ''}
-                        </div>
-                    `;
-                }).join('');
-            } catch (err) {
-                container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">ไม่สามารถโหลดประกาศได้</div>`;
-            }
-        }
-
-        function filterDirectoryStudents() {
-            const keyword = (document.getElementById('directory-search-input')?.value || '').toLowerCase().trim();
-            const selectedLevel = document.getElementById('directory-level-select')?.value || '';
-
-            const filtered = allSystemStudents.filter(st => {
-                const uname = (st.username || '').toLowerCase();
-                const fname = (st.fullname || '').toLowerCase();
-                const matchName = uname.includes(keyword) || fname.includes(keyword);
-                const matchLevel = selectedLevel === '' || st.level === selectedLevel;
-                return matchName && matchLevel;
-            });
-            renderDirectoryStudents(filtered);
-        }
-
-        function renderDirectoryStudents(students) {
-            const container = document.getElementById('directory-students-list');
-            if (!container) return;
-
-            if (!students || students.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-sm text-slate-400">ไม่พบรายชื่อนักเรียนที่ค้นหา</div>`;
-                return;
-            }
-
-            container.innerHTML = `
-                <div class="grid grid-cols-1 gap-3">
-                    ${students.map(st => `
-                        <a href="student_profile.html?username=${encodeURIComponent(st.username)}" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-sky-500 hover:shadow-md transition-all flex items-center gap-4 group cursor-pointer">
-                            <img src="${st.avatar_url || st.profile_pic_url || 'https://placehold.co/100x100/e0f2fe/0284c7?text=User'}" class="w-14 h-14 rounded-2xl object-cover border-2 border-cyan-200 dark:border-slate-700 shadow-sm shrink-0" onerror="this.src='https://placehold.co/100x100/e0f2fe/0284c7?text=User'">
-                            <div class="space-y-1 flex-1 min-w-0">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h4 class="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-cyan-400 transition-colors truncate">${st.fullname || st.username}</h4>
-                                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 shrink-0">${st.level || 'ทั่วไป'}</span>
-                                </div>
-                                <p class="text-xs text-slate-500 font-mono truncate">Username: @${st.username}</p>
-                                <p class="text-xs text-slate-400 truncate">Email: ${st.email || '-'}</p>
-                            </div>
-                        </a>
-                    `).join('')}
-                </div>
-            `;
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
         async function loadStudentDashboardData() {
             try {
-                const { data: stData } = await supabaseClient
-                    .from('students')
-                    .select('*')
-                    .eq('username', currentStudentUsername)
-                    .single();
-
+                const { data: stData } = await supabaseClient.from('students').select('*').eq('username', currentStudentUsername).single();
                 if (stData) {
                     currentStudentData = stData;
                     document.getElementById('student-name-display').textContent = stData.fullname || stData.username;
@@ -413,7 +199,6 @@
                     const avatarUrl = stData.avatar_url || stData.profile_pic_url;
                     if (avatarUrl) document.getElementById('student-avatar').src = avatarUrl;
 
-                    // โหลดรายการโปรดจาก column 'fev' ใน Supabase (รองรับทั้งอาเรย์และ string)
                     if (stData.fev) {
                         if (Array.isArray(stData.fev)) {
                             studentFavorites = stData.fev.map(String);
@@ -423,29 +208,17 @@
                     } else {
                         studentFavorites = [];
                     }
-                } else {
-                    document.getElementById('student-name-display').textContent = currentStudentUsername;
-                    document.getElementById('student-username-display').textContent = `@${currentStudentUsername}`;
-                    document.getElementById('student-level-badge').textContent = 'ระดับชั้น: ทั่วไป';
-                    studentFavorites = [];
                 }
 
                 const { data: setsData } = await supabaseClient.from('exam_sets').select('*');
                 allExamSets = setsData || [];
-                if (allExamSets.length === 0) {
-                    allExamSets = [
-                        { id: '1', title: 'ข้อสอบคณิตศาสตร์ ม.ปลาย ชุดที่ 1', grade_level: 'มัธยมปลาย', time: 30, description: 'ฝึกทักษะคำนวณและตรรกะขั้นสูง', tags: ['#math', '#highschool'] },
-                        { id: '2', title: 'ข้อสอบภาษาอังกฤษ GAT ความถนัด', grade_level: 'มัธยมปลาย', time: 45, description: 'Reading Comprehension & Grammar', tags: ['#english', '#gat'] },
-                        { id: '3', title: 'ข้อสอบฟิสิกส์พื้นฐาน วิศวะ', grade_level: 'มหาวิทยาลัย', time: 60, description: 'กลศาสตร์และคลื่นแสง', tags: ['#physics', '#university'] }
-                    ];
-                }
-
                 try {
-                    const { data: histData } = await supabaseClient
-                        .from('exam_results')
-                        .select('*')
-                        .eq('username', currentStudentUsername);
-                    studentHistory = histData || [];
+                    if (stData && stData.id) {
+                        const { data: histData } = await supabaseClient.from('exam_results').select('*').eq('student_id', stData.id);
+                        studentHistory = histData || [];
+                    } else {
+                        studentHistory = [];
+                    }
                 } catch (e) {
                     studentHistory = [];
                 }
@@ -453,11 +226,6 @@
                 populateTagDropdown();
                 renderActiveTabContent();
             } catch (err) {
-                console.error('โหลดข้อมูลแดชบอร์ดไม่สำเร็จ:', err.message);
-                allExamSets = [
-                    { id: '1', title: 'ข้อสอบคณิตศาสตร์ ม.ปลาย ชุดที่ 1', grade_level: 'มัธยมปลาย', time: 30, description: 'ฝึกทักษะคำนวณและตรรกะขั้นสูง', tags: ['#math', '#highschool'] },
-                    { id: '2', title: 'ข้อสอบภาษาอังกฤษ GAT ความถนัด', grade_level: 'มัธยมปลาย', time: 45, description: 'Reading Comprehension & Grammar', tags: ['#english', '#gat'] }
-                ];
                 populateTagDropdown();
                 renderActiveTabContent();
             }
@@ -508,10 +276,6 @@
         function renderActiveTagsBadges() {
             const container = document.getElementById('selected-tags-badge-container');
             if (!container) return;
-            if (activeSelectedTags.length === 0) {
-                container.innerHTML = '';
-                return;
-            }
             container.innerHTML = activeSelectedTags.map(tag => `
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 border border-sky-300">
                     #${tag}
@@ -544,60 +308,64 @@
             renderActiveTabContent();
         }
 
-        function getFilteredDataForActiveTab() {
-            const keyword = (document.getElementById('tab-search-input')?.value || '').toLowerCase().trim();
-
-            let baseList = [];
-            if (activeTab === 'favorites') {
-                baseList = allExamSets.filter(set => studentFavorites.includes(String(set.id)));
-            } else if (activeTab === 'all') {
-                baseList = allExamSets;
+        async function toggleFavorite(setId) {
+            setId = String(setId);
+            if (studentFavorites.includes(setId)) {
+                studentFavorites = studentFavorites.filter(id => id !== setId);
             } else {
-                const completedTitles = studentHistory.map(h => (h.title || '').toLowerCase().trim());
-                baseList = allExamSets.filter(set => completedTitles.includes((set.title || '').toLowerCase().trim()));
+                studentFavorites.push(setId);
             }
 
-            return baseList.filter(set => {
-                const matchKeyword = (set.title || '').toLowerCase().includes(keyword) || (set.description || '').toLowerCase().includes(keyword);
-                const tagsArr = Array.isArray(set.tags) ? set.tags.map(t => t.replace(/^#/, '').toLowerCase()) : [];
-                const matchAllTags = activeSelectedTags.every(selectedTag => tagsArr.includes(selectedTag.toLowerCase()));
-                return matchKeyword && matchAllTags;
-            });
-        }
-
-        function goToTabPage(pageNum) {
-            const dataList = getFilteredDataForActiveTab();
-            const totalPages = Math.max(1, Math.ceil(dataList.length / tabItemsPerPage));
-            if (pageNum < 1 || pageNum > totalPages) return;
-            tabCurrentPage = pageNum;
+            try {
+                await supabaseClient.from('students').update({ fev: studentFavorites }).eq('username', currentStudentUsername);
+            } catch (err) {
+                console.error('อัปเดตรายการโปรดไม่สำเร็จ:', err.message);
+            }
             renderActiveTabContent();
-            window.scrollTo({ top: 200, behavior: 'smooth' });
         }
 
         function renderActiveTabContent() {
             const container = document.getElementById('tab-stack-container');
             const paginationContainer = document.getElementById('tab-pagination-buttons');
             const infoText = document.getElementById('tab-pagination-info');
+            const keyword = (document.getElementById('tab-search-input')?.value || '').toLowerCase().trim();
 
-            const dataList = getFilteredDataForActiveTab();
-            const totalItems = dataList.length;
+            let targetItems = [];
+            if (activeTab === 'favorites') {
+                targetItems = allExamSets.filter(set => studentFavorites.includes(String(set.id)));
+            } else if (activeTab === 'all') {
+                targetItems = allExamSets;
+            } else if (activeTab === 'history') {
+                const doneSetIds = studentHistory.map(h => String(h.exam_set_id));
+                targetItems = allExamSets.filter(set => doneSetIds.includes(String(set.id)));
+            }
+
+            const filtered = targetItems.filter(set => {
+                const matchKeyword = (set.title || '').toLowerCase().includes(keyword) || (set.description || '').toLowerCase().includes(keyword);
+                const tagsArr = Array.isArray(set.tags) ? set.tags.map(t => t.replace(/^#/, '').toLowerCase()) : [];
+                const matchTags = activeSelectedTags.every(selectedTag => tagsArr.includes(selectedTag.toLowerCase()));
+                return matchKeyword && matchTags;
+            });
+
+            const totalItems = filtered.length;
             const totalPages = Math.max(1, Math.ceil(totalItems / tabItemsPerPage));
             if (tabCurrentPage > totalPages) tabCurrentPage = totalPages;
 
             const startIndex = (tabCurrentPage - 1) * tabItemsPerPage;
-            const pageItems = dataList.slice(startIndex, startIndex + tabItemsPerPage);
+            const pageItems = filtered.slice(startIndex, startIndex + tabItemsPerPage);
 
-            infoText.textContent = `แสดงรายการที่ ${totalItems === 0 ? 0 : startIndex + 1} - ${Math.min(startIndex + tabItemsPerPage, totalItems)} จากทั้งหมด ${totalItems} รายการ (หน้า ${tabCurrentPage} / ${totalPages})`;
+            if (infoText) {
+                infoText.textContent = `แสดงรายการที่ ${totalItems === 0 ? 0 : startIndex + 1} - ${Math.min(startIndex + tabItemsPerPage, totalItems)} จากทั้งหมด ${totalItems} รายการ (หน้า ${tabCurrentPage} / ${totalPages})`;
+            }
 
             if (pageItems.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-16 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
+                    <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
                         <i data-lucide="folder-open" class="w-10 h-10 text-slate-400 mx-auto mb-2"></i>
-                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">ไม่พบรายการในหมวดนี้</p>
-                        <p class="text-xs text-slate-400 mt-1">ลองเปลี่ยนคำค้นหา หรือเลือกแท็กอื่น</p>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">ไม่พบรายการข้อสอบในหมวดหมู่นี้</p>
                     </div>
                 `;
-                paginationContainer.innerHTML = '';
+                if (paginationContainer) paginationContainer.innerHTML = '';
                 if (typeof lucide !== 'undefined') lucide.createIcons();
                 return;
             }
@@ -605,81 +373,60 @@
             container.innerHTML = pageItems.map(set => {
                 const isFav = studentFavorites.includes(String(set.id));
                 const tagsArr = Array.isArray(set.tags) ? set.tags : [];
-                const isHistoryTab = activeTab === 'history';
-
                 return `
-                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="space-y-1.5 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300">${set.grade_level || 'ทั่วไป'}</span>
                                 <span class="text-xs font-mono text-slate-400">⏱️ ${set.time || 30} นาที</span>
                                 ${tagsArr.map(t => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${t}</span>`).join('')}
-                                ${isHistoryTab ? '<span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">✓ เคยทำแล้ว</span>' : ''}
                             </div>
                             <h4 class="text-base font-extrabold text-slate-900 dark:text-white">${set.title}</h4>
                             <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${set.description || 'ไม่มีคำอธิบาย'}</p>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0">
-                            <button type="button" onclick="toggleFavorite('${set.id}')" class="p-2.5 rounded-xl text-xs font-bold ${isFav ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400' : 'bg-white dark:bg-slate-900 text-slate-400 border border-slate-200 dark:border-slate-700'} hover:scale-105 transition-all cursor-pointer" title="บันทึกรายการโปรด">
-                                <i data-lucide="bookmark" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
+                            <button type="button" onclick="toggleFavorite('${set.id}')" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 ${isFav ? 'bg-amber-50 dark:bg-amber-950 text-amber-500 border-amber-300' : 'bg-white dark:bg-slate-900 text-slate-400 hover:text-amber-500'} cursor-pointer transition-all" title="บันทึกรายการโปรด">
+                                <i data-lucide="bookmark" class="w-4 h-4 ${isFav ? 'fill-amber-500' : ''}"></i>
                             </button>
-                            <a href="exam.html?id=${encodeURIComponent(set.id)}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-sm">
-                                <i data-lucide="play" class="w-3.5 h-3.5"></i> ทำข้อสอบ
+                            <a href="exam.html?id=${encodeURIComponent(set.id)}" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 cursor-pointer shadow-sm">
+                                <span>เริ่มทำข้อสอบ</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                             </a>
-                            ${isHistoryTab ? `
-                                <a href="student_analytics.html?title=${encodeURIComponent(set.title)}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 cursor-pointer">
-                                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> ดูคะแนนและสถิติ
-                                </a>
-                            ` : ''}
                         </div>
                     </div>
                 `;
             }).join('');
 
-            let buttonsHtml = `
-                <button type="button" onclick="goToTabPage(${tabCurrentPage - 1})" ${tabCurrentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40 cursor-pointer">
-                    ← ก่อนหน้า
-                </button>
-            `;
-
-            for (let p = 1; p <= totalPages; p++) {
-                const isActive = p === tabCurrentPage;
-                buttonsHtml += `
-                    <button type="button" onclick="goToTabPage(${p})" class="w-8 h-8 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${isActive ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100'}">
-                        ${p}
+            if (paginationContainer) {
+                let buttonsHtml = `
+                    <button type="button" onclick="goToTabPage(${tabCurrentPage - 1})" ${tabCurrentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40 cursor-pointer">
+                        ← ก่อนหน้า
                     </button>
                 `;
+                for (let p = 1; p <= totalPages; p++) {
+                    const isActive = p === tabCurrentPage;
+                    buttonsHtml += `
+                        <button type="button" onclick="goToTabPage(${p})" class="w-8 h-8 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${isActive ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100'}">
+                            ${p}
+                        </button>
+                    `;
+                }
+                buttonsHtml += `
+                    <button type="button" onclick="goToTabPage(${tabCurrentPage + 1})" ${tabCurrentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40 cursor-pointer">
+                        ถัดไป →
+                    </button>
+                `;
+                paginationContainer.innerHTML = buttonsHtml;
             }
-
-            buttonsHtml += `
-                <button type="button" onclick="goToTabPage(${tabCurrentPage + 1})" ${tabCurrentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40 cursor-pointer">
-                    ถัดไป →
-                </button>
-            `;
-
-            paginationContainer.innerHTML = buttonsHtml;
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        async function toggleFavorite(setId) {
-            const sid = String(setId);
-            if (studentFavorites.includes(sid)) {
-                studentFavorites = studentFavorites.filter(id => id !== sid);
-            } else {
-                studentFavorites.push(sid);
-            }
-
-            // บันทึกอัปเดตลง column 'fev' ใน Supabase ทันที
-            try {
-                await supabaseClient
-                    .from('students')
-                    .update({ fev: studentFavorites })
-                    .eq('username', currentStudentUsername);
-            } catch (err) {
-                console.error('ไม่สามารถบันทึกรายการโปรดลง Supabase ได้:', err.message);
-            }
-
+        function goToTabPage(pageNum) {
+            const totalPages = Math.max(1, Math.ceil(allExamSets.length / tabItemsPerPage));
+            if (pageNum < 1 || pageNum > totalPages) return;
+            tabCurrentPage = pageNum;
             renderActiveTabContent();
+            window.scrollTo({ top: 300, behavior: 'smooth' });
         }
 
         function logoutStudent() {
