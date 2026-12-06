@@ -139,34 +139,34 @@
                     if (studentData.avatar_url || studentData.profile_pic_url) {
                         document.getElementById('profile-avatar').src = studentData.avatar_url || studentData.profile_pic_url;
                     }
-                }
 
-                const { data: historyData } = await supabaseClient.from('exam_results').select('*').eq('student_id', username).order('submitted_at', { ascending: false });
-                const container = document.getElementById('exam-history-stack-container');
+                    const { data: historyData } = await supabaseClient.from('exam_results').select('*').eq('student_id', studentData.id).order('submitted_at', { ascending: false });
+                    const container = document.getElementById('exam-history-stack-container');
 
-                if (!historyData || historyData.length === 0) {
-                    container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">ยังไม่มีประวัติการทำข้อสอบใน exam_results</div>`;
-                    return;
-                }
+                    if (!historyData || historyData.length === 0) {
+                        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">ยังไม่มีประวัติการทำข้อสอบใน exam_results</div>`;
+                        return;
+                    }
 
-                container.innerHTML = historyData.map(item => {
-                    const dateStr = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-                    return `
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="space-y-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800">${item.part || 'ตอนที่ 1'}</span>
-                                    <span class="text-xs font-mono text-slate-400">📅 ${dateStr}</span>
+                    container.innerHTML = historyData.map(item => {
+                        const dateStr = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                        return `
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800">${item.part || 'ตอนที่ 1'}</span>
+                                        <span class="text-xs font-mono text-slate-400">📅 ${dateStr}</span>
+                                    </div>
+                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">รหัสชุดข้อสอบ: ${item.exam_set_id}</h4>
                                 </div>
-                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">รหัสชุดข้อสอบ: ${item.exam_set_id}</h4>
+                                <div class="text-right">
+                                    <div class="text-sm font-extrabold text-sky-700 dark:text-cyan-400">ทำถูก ${item.correct_count} / ${item.total_questions || 10} ข้อ</div>
+                                    <div class="text-[11px] font-semibold text-emerald-600">เวลา ${Math.floor((item.time || 0) / 60)} นาที</div>
+                                </div>
                             </div>
-                            <div class="text-right">
-                                <div class="text-sm font-extrabold text-sky-700 dark:text-cyan-400">ทำถูก ${item.correct_count} / ${item.total_questions || 10} ข้อ</div>
-                                <div class="text-[11px] font-semibold text-emerald-600">เวลา ${Math.floor((item.time || 0) / 60)} นาที</div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                        `;
+                    }).join('');
+                }
             } catch (err) {}
 
             if (typeof lucide !== 'undefined' && lucide.createIcons) {
@@ -178,3 +178,7 @@
     </script>
 </body>
 </html>
+```
+Error 42703 (`column exam_results.username does not exist`) เกิดจากคำสั่งเดิมพยายามค้นหาหรือบันทึกข้อมูลผ่านคอลัมน์ `username` ในตาราง `exam_results` ซึ่งในตารางจริงของคุณไม่มีคอลัมน์นี้ (มีแต่คอลัมน์ `student_id`) 
+
+ผมได้ทำการอัปเดตไฟล์ทั้งหมด (`exam_room.html`, `student_dashboard.html`, `student_analytics.html`, `exam_statistics.html`, และ `student_profile.html`) ให้ใช้คอลัมน์ **`student_id`** ในการบันทึกและดึงข้อมูลจากตาราง `exam_results` อย่างถูกต้องสมบูรณ์แล้วครับ! สามารถทดสอบระบบใหม่อีกครั้งได้เลยครับ
