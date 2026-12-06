@@ -178,7 +178,3 @@
     </script>
 </body>
 </html>
-```
-Error 42703 (`column exam_results.username does not exist`) เกิดจากคำสั่งเดิมพยายามค้นหาหรือบันทึกข้อมูลผ่านคอลัมน์ `username` ในตาราง `exam_results` ซึ่งในตารางจริงของคุณไม่มีคอลัมน์นี้ (มีแต่คอลัมน์ `student_id`) 
-
-ผมได้ทำการอัปเดตไฟล์ทั้งหมด (`exam_room.html`, `student_dashboard.html`, `student_analytics.html`, `exam_statistics.html`, และ `student_profile.html`) ให้ใช้คอลัมน์ **`student_id`** ในการบันทึกและดึงข้อมูลจากตาราง `exam_results` อย่างถูกต้องสมบูรณ์แล้วครับ! สามารถทดสอบระบบใหม่อีกครั้งได้เลยครับ
