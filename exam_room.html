@@ -485,7 +485,6 @@
 
         function handleFillInput(idx, val) {
             studentAnswers[idx] = val;
-            // Update OMR and Stack line counters instantly without full re-render
             let answeredCount = 0, totalValidQuestions = 0;
             examItemsList.forEach((item, i) => {
                 if (item.question_type !== 'section' && item.question_type !== 'instruction') {
@@ -499,7 +498,6 @@
             const omrStatus = document.getElementById(`omr-status-${idx}`);
             if (omrStatus) omrStatus.textContent = val ? `ตอบ: ${val}` : 'ยังไม่ตอบ';
 
-            // Sync both inputs (main card and OMR) smoothly
             const mainInput = document.getElementById(`main-fill-${idx}`);
             const omrInput = document.getElementById(`omr-fill-${idx}`);
             if (mainInput && mainInput.value !== val) mainInput.value = val;
