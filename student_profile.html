@@ -148,20 +148,35 @@
                         return;
                     }
 
+                    // ดึงข้อมูลชื่อและคำอธิบายชุดข้อสอบทั้งหมดที่นักเรียนเคยสอบ
+                    const examSetIds = [...new Set(historyData.map(item => item.exam_set_id).filter(Boolean))];
+                    let examSetsMap = {};
+                    if (examSetIds.length > 0) {
+                        const { data: setsData } = await supabaseClient.from('exam_sets').select('id, title, description').in('id', examSetIds);
+                        if (setsData) {
+                            setsData.forEach(s => {
+                                examSetsMap[s.id] = s;
+                            });
+                        }
+                    }
+
                     container.innerHTML = historyData.map(item => {
                         const dateStr = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                        const examInfo = examSetsMap[item.exam_set_id] || { title: `ชุดข้อสอบ: ${item.exam_set_id}`, description: '' };
+                        const timeMin = Math.floor((item.time || 0) / 60);
+
                         return `
                             <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex items-center gap-2">
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800">${item.part || 'ตอนที่ 1'}</span>
                                         <span class="text-xs font-mono text-slate-400">📅 ${dateStr}</span>
                                     </div>
-                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">รหัสชุดข้อสอบ: ${item.exam_set_id}</h4>
+                                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">${examInfo.title}</h4>
+                                    ${examInfo.description ? `<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${examInfo.description}</p>` : ''}
                                 </div>
                                 <div class="text-right">
                                     <div class="text-sm font-extrabold text-sky-700 dark:text-cyan-400">ทำถูก ${item.correct_count} / ${item.total_questions || 10} ข้อ</div>
-                                    <div class="text-[11px] font-semibold text-emerald-600">เวลา ${Math.floor((item.time || 0) / 60)} นาที</div>
+                                    <div class="text-[11px] font-semibold text-emerald-600">เวลา ${timeMin} นาที</div>
                                 </div>
                             </div>
                         `;
