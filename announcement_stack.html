@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MockInsight - Announcement Editor</title>
+    <title>MockInsight - All Announcements</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -49,13 +49,13 @@
             <div class="flex items-center justify-between h-16 sm:h-20">
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-md">
-                        <i data-lucide="megaphone" class="w-5 h-5"></i>
+                        <i data-lucide="bell" class="w-5 h-5"></i>
                     </div>
                     <div>
                         <span class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                             Mock<span class="text-sky-600 dark:text-cyan-400">Insight</span>
                         </span>
-                        <span class="block text-[11px] text-amber-600 dark:text-amber-400 font-semibold">Announcement Editor</span>
+                        <span class="block text-[11px] text-amber-600 dark:text-amber-400 font-semibold">Announcement Archive</span>
                     </div>
                 </div>
 
@@ -64,150 +64,109 @@
                         <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
                         <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
                     </button>
-                    <button onclick="goBack()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <a href="developer_dashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 border border-slate-200 dark:border-slate-700">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                        <span>ย้อนกลับ</span>
-                    </button>
+                        <span>กลับหน้า Dashboard</span>
+                    </a>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Editor Container -->
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-amber-200/70 dark:border-slate-800 shadow-xl space-y-6">
-            
-            <!-- Header Info -->
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-6">
+
+        <!-- Title & Controls Bar -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-amber-200/70 dark:border-slate-800 shadow-sm space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-                        <i data-lucide="edit-3" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <span id="editor-mode-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">สร้างประกาศใหม่</span>
-                        <h1 id="editor-page-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">จัดการประกาศในระบบ (Supabase: announcement)</h1>
-                    </div>
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 mb-2">
+                        <i data-lucide="layers" class="w-3.5 h-3.5"></i> รวบรวมประกาศทั้งหมดใน Supabase
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">ประกาศทั้งหมด (Announcements)</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">คลิกที่ประกาศแต่ละรายการเพื่อดูรายละเอียด หรือกดปุ่มแก้ไข/สร้างใหม่</p>
                 </div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-50 dark:bg-cyan-950 text-sky-700 dark:text-cyan-300 border border-sky-200 dark:border-cyan-800">
-                    <span>👤 Created by:</span>
-                    <span id="editor-creator-display">dev001</span>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Items per page selector -->
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="text-xs font-semibold text-slate-500">แสดงหน้าละ:</span>
+                        <select id="items-per-page-select" onchange="changeItemsPerPage(this.value)" class="text-xs font-bold text-amber-700 dark:text-amber-400 bg-transparent outline-none cursor-pointer">
+                            <option value="3">3 รายการ</option>
+                            <option value="5" selected>5 รายการ</option>
+                            <option value="10">10 รายการ</option>
+                            <option value="20">20 รายการ</option>
+                        </select>
+                    </div>
+
+                    <a href="announcement_editor.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> สร้างประกาศใหม่
+                    </a>
                 </div>
             </div>
 
-            <!-- Form -->
-            <form onsubmit="saveAnnouncementToSupabase(event)" class="space-y-5">
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">หัวข้อประกาศ (Title) *</label>
-                        <input id="ann-title" type="text" required oninput="updateLivePreview()" placeholder="ระบุหัวข้อประกาศ..." 
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-amber-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">กลุ่มเป้าหมาย (Target Audience)</label>
-                        <select id="ann-target-audience" onchange="updateLivePreview()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-semibold text-slate-800 dark:text-slate-200 outline-none focus:border-amber-500">
-                            <option value="all">ทั้งหมด (All Users)</option>
-                            <option value="students">นักเรียน (Students)</option>
-                            <option value="developers">ผู้พัฒนา (Developers)</option>
-                            <option value="ประกาศทั่วไป">ประกาศทั่วไป</option>
-                            <option value="อัปเดตข้อสอบ">อัปเดตข้อสอบ</option>
-                            <option value="ข่าวสำคัญ">ข่าวสำคัญ</option>
-                        </select>
-                    </div>
+            <!-- Search Bar -->
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                <input id="archive-search-input" type="text" oninput="handleSearchArchive()" placeholder="ค้นหาประกาศจากหัวข้อ, เนื้อหา หรือชื่อผู้สร้าง (Created by)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none text-slate-900 dark:text-white">
+            </div>
+
+            <!-- Announcements List -->
+            <div id="archive-announcements-list" class="space-y-3">
+                <div class="text-center py-12 text-xs text-slate-400">กำลังโหลดข้อมูลประกาศจาก Supabase...</div>
+            </div>
+
+            <!-- Pagination Controls (1, 2, 3...) -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <span id="pagination-info-text" class="text-xs font-medium text-slate-500">กำลังแสดงหน้า 1</span>
+                <div id="pagination-buttons-container" class="flex flex-wrap items-center gap-1.5">
+                    <!-- Page 1, 2, 3... buttons -->
                 </div>
-
-                <!-- Rich Text & Alignment Toolbar -->
-                <div class="space-y-2">
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">เนื้อหาประกาศ (Context) *</label>
-                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="insertFormatTag('**', '**')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-amber-50 cursor-pointer" title="ตัวหนา"><b>B</b></button>
-                            <button type="button" onclick="insertFormatTag('*', '*')" class="px-3 py-1.5 rounded-lg text-xs italic bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-amber-50 cursor-pointer" title="ตัวเอียง"><i>I</i></button>
-                            <button type="button" onclick="insertFormatTag('__', '__')" class="px-3 py-1.5 rounded-lg text-xs underline bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-amber-50 cursor-pointer" title="ขีดเส้นใต้"><u>U</u></button>
-                            <button type="button" onclick="insertFormatTag('~~', '~~')" class="px-3 py-1.5 rounded-lg text-xs line-through bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-amber-50 cursor-pointer" title="ขีดฆ่า"><s>S</s></button>
-                            <button type="button" onclick="insertFormatTag('$', '$')" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-cyan-50 dark:bg-cyan-950 text-sky-600 border border-cyan-200 dark:border-cyan-800 hover:bg-cyan-100 cursor-pointer" title="สมการคณิตศาสตร์">fx</button>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] font-semibold text-slate-400 mr-1">จัดตำแหน่ง:</span>
-                            <button type="button" id="align-btn-left" onclick="setAlignment('text-left')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white cursor-pointer">⬅️ ซ้าย</button>
-                            <button type="button" id="align-btn-center" onclick="setAlignment('text-center')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">⏺️ กลาง</button>
-                            <button type="button" id="align-btn-right" onclick="setAlignment('text-right')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">➡️ ขวา</button>
-                        </div>
-                    </div>
-
-                    <textarea id="ann-context" rows="6" required oninput="updateLivePreview()" placeholder="เขียนรายละเอียดประกาศที่นี่ (รองรับตัวหนา **ข้อความ**, ตัวเอียง *ข้อความ*, เส้นใต้ __ข้อความ__)..." 
-                        class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none focus:border-amber-500 text-left"></textarea>
-                </div>
-
-                <!-- Image Upload to Bucket: exam-assets -->
-                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                            <span>🖼️ รูปภาพประกอบประกาศ (อัปโหลดเข้า Bucket: exam-assets)</span>
-                        </label>
-                        <span id="upload-status-text" class="text-[11px] font-semibold text-sky-600"></span>
-                    </div>
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                        <input type="file" accept="image/*" id="ann-image-file" class="hidden" onchange="uploadAnnouncementImage(this)">
-                        <label for="ann-image-file" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white cursor-pointer shrink-0 shadow-2xs">
-                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> เลือกรูปจากเครื่อง
-                        </label>
-                        <input id="ann-image-url" type="text" oninput="updateLivePreview()" placeholder="หรือวางลิงก์รูปภาพ (Image URL)..." 
-                            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
-                        <button type="button" onclick="clearImage()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 hover:bg-rose-100 cursor-pointer shrink-0">ลบรูป</button>
-                    </div>
-                </div>
-
-                <!-- Live Preview Box -->
-                <div class="p-5 rounded-2xl bg-amber-50/40 dark:bg-amber-950/10 border border-amber-200/80 dark:border-amber-800/50 space-y-3">
-                    <div class="flex items-center justify-between border-b border-amber-200/60 dark:border-amber-800/40 pb-2">
-                        <span class="text-xs font-bold text-amber-800 dark:text-amber-300">👁️ ตัวอย่างการแสดงผลจริง (Live Preview)</span>
-                        <span id="preview-audience-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-white">all</span>
-                    </div>
-                    <div id="live-preview-container" class="space-y-3 text-left">
-                        <h3 id="preview-title" class="text-lg font-extrabold text-slate-900 dark:text-white">หัวข้อประกาศจะแสดงที่นี่...</h3>
-                        <div id="preview-context" class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">เนื้อหาประกาศจะแสดงที่นี่...</div>
-                        <div id="preview-image-wrapper" class="hidden pt-2">
-                            <img id="preview-image" src="" alt="Announcement Attachment" class="max-h-72 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm object-contain mx-auto">
-                        </div>
-                    </div>
-                </div>
-
-                <div id="editor-feedback" class="hidden p-3.5 rounded-xl text-xs font-bold text-center"></div>
-
-                <!-- Submit Buttons -->
-                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                    <button type="button" onclick="goBack()" class="px-5 py-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer">
-                        ยกเลิก
-                    </button>
-                    <button type="submit" id="btn-save-announcement" class="px-7 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-700 hover:to-orange-600 shadow-lg cursor-pointer">
-                        💾 บันทึกประกาศลง Supabase
-                    </button>
-                </div>
-            </form>
+            </div>
         </div>
     </main>
+
+    <!-- ==================== ANNOUNCEMENT FULL DETAIL MODAL ==================== -->
+    <div id="archive-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-amber-200 dark:border-slate-800 relative max-h-[90vh] overflow-y-auto">
+            <button type="button" onclick="closeArchiveDetailModal()" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="modal-ann-wrapper" class="space-y-4 text-left">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="modal-ann-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500 text-white">all</span>
+                    <span id="modal-ann-date" class="text-xs font-mono text-slate-400"></span>
+                </div>
+                <h2 id="modal-ann-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug"></h2>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-sky-50 dark:bg-cyan-950 text-sky-700 dark:text-cyan-300 border border-sky-200 dark:border-cyan-800">
+                    <span>👤 Created by:</span>
+                    <span id="modal-ann-creator"></span>
+                </div>
+                <div id="modal-ann-context" class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line max-h-[45vh] overflow-y-auto">
+                </div>
+                <div id="modal-ann-image-box" class="hidden pt-1">
+                    <img id="modal-ann-image" src="" alt="Announcement Attachment" class="max-h-72 rounded-xl border border-slate-200 dark:border-slate-700 mx-auto object-contain">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <a id="modal-ann-edit-link" href="announcement_editor.html" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-sm">✏️ แก้ไขประกาศนี้</a>
+                    <button type="button" onclick="closeArchiveDetailModal()" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 cursor-pointer shadow-sm">ปิดหน้าต่าง</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         const SUPABASE_URL = 'https://gifxmiirpuzdwxuokhbq.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        let editingId = null;
-        let currentAlignment = 'text-left';
-        let currentDevUsername = 'dev001';
+        let currentPage = 1;
+        let itemsPerPage = 5;
+        let allAnnouncements = [];
+        let filteredAnnouncements = [];
 
         function toggleTheme() {
             document.documentElement.classList.toggle('dark');
-        }
-
-        function goBack() {
-            const ref = document.referrer;
-            if (ref && ref.includes('announcement_stack.html')) {
-                window.location.href = 'announcement_stack.html';
-            } else {
-                window.location.href = 'developer_dashboard.html';
-            }
         }
 
         function formatRichText(rawText) {
@@ -223,207 +182,164 @@
             return html;
         }
 
-        function insertFormatTag(openTag, closeTag) {
-            const textarea = document.getElementById('ann-context');
-            if (!textarea) return;
-            const start = textarea.selectionStart;
-            const end = textarea.selectionEnd;
-            const text = textarea.value;
-            const selectedText = text.substring(start, end);
-            const replacement = openTag + selectedText + closeTag;
-            textarea.value = text.substring(0, start) + replacement + text.substring(end);
-            textarea.focus();
-            textarea.setSelectionRange(start + openTag.length, end + openTag.length);
-            updateLivePreview();
-        }
-
-        function setAlignment(alignClass) {
-            currentAlignment = alignClass;
-            const textarea = document.getElementById('ann-context');
-            textarea.classList.remove('text-left', 'text-center', 'text-right');
-            textarea.classList.add(alignClass);
-
-            const btnLeft = document.getElementById('align-btn-left');
-            const btnCenter = document.getElementById('align-btn-center');
-            const btnRight = document.getElementById('align-btn-right');
-
-            [btnLeft, btnCenter, btnRight].forEach(btn => {
-                btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer";
-            });
-
-            const activeBtn = alignClass === 'text-center' ? btnCenter : (alignClass === 'text-right' ? btnRight : btnLeft);
-            activeBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white cursor-pointer";
-
-            updateLivePreview();
-        }
-
-        function clearImage() {
-            document.getElementById('ann-image-url').value = '';
-            document.getElementById('ann-image-file').value = '';
-            updateLivePreview();
-        }
-
-        function updateLivePreview() {
-            const title = document.getElementById('ann-title').value.trim() || 'หัวข้อประกาศจะแสดงที่นี่...';
-            const contextRaw = document.getElementById('ann-context').value || 'เนื้อหาประกาศจะแสดงที่นี่...';
-            const audience = document.getElementById('ann-target-audience').value;
-            const imgUrl = document.getElementById('ann-image-url').value.trim();
-
-            document.getElementById('preview-title').textContent = title;
-            document.getElementById('preview-audience-badge').textContent = audience;
-            document.getElementById('preview-context').innerHTML = formatRichText(contextRaw);
-
-            const previewContainer = document.getElementById('live-preview-container');
-            previewContainer.classList.remove('text-left', 'text-center', 'text-right');
-            previewContainer.classList.add(currentAlignment);
-
-            const imgWrapper = document.getElementById('preview-image-wrapper');
-            const imgEl = document.getElementById('preview-image');
-            if (imgUrl) {
-                imgEl.src = imgUrl;
-                imgWrapper.classList.remove('hidden');
-            } else {
-                imgWrapper.classList.add('hidden');
-            }
-        }
-
-        async function uploadAnnouncementImage(fileInput) {
-            if (!fileInput.files || fileInput.files.length === 0) return;
-            const file = fileInput.files[0];
-            const statusText = document.getElementById('upload-status-text');
-            statusText.textContent = 'กำลังอัปโหลดเข้า exam-assets...';
-
-            try {
-                const fileExt = file.name.split('.').pop();
-                const fileName = `announcement_${Date.now()}.${fileExt}`;
-
-                const { error: uploadError } = await supabaseClient.storage
-                    .from('exam-assets')
-                    .upload(fileName, file, { upsert: true });
-
-                if (uploadError) throw uploadError;
-
-                const { data: urlData } = supabaseClient.storage
-                    .from('exam-assets')
-                    .getPublicUrl(fileName);
-
-                document.getElementById('ann-image-url').value = urlData.publicUrl;
-                statusText.textContent = 'อัปโหลดสำเร็จ!';
-                updateLivePreview();
-            } catch (err) {
-                statusText.textContent = 'อัปโหลดไม่สำเร็จ: ' + err.message;
-            }
-        }
-
-        async function loadCreatorUsername() {
-            const devEmail = localStorage.getItem('mockinsight_current_dev') || 'dev@mockinsight.com';
-            currentDevUsername = devEmail.split('@')[0];
-            try {
-                const { data } = await supabaseClient.from('dev').select('username').eq('email', devEmail).single();
-                if (data && data.username) {
-                    currentDevUsername = data.username;
-                }
-            } catch (e) {}
-            document.getElementById('editor-creator-display').textContent = currentDevUsername;
-        }
-
-        async function loadAnnouncementForEdit(id) {
+        async function loadAnnouncementsFromSupabase() {
             try {
                 const { data, error } = await supabaseClient
                     .from('announcement')
                     .select('*')
-                    .eq('id', id)
-                    .single();
+                    .order('created_at', { ascending: false });
 
                 if (error) throw error;
-                if (data) {
-                    document.getElementById('ann-title').value = data.title || '';
-                    document.getElementById('ann-context').value = data.context || '';
-                    if (data.target_audience) {
-                        document.getElementById('ann-target-audience').value = data.target_audience;
-                    }
-                    if (data.image_url) {
-                        document.getElementById('ann-image-url').value = data.image_url;
-                    }
-                    if (data.created_by) {
-                        currentDevUsername = data.created_by;
-                        document.getElementById('editor-creator-display').textContent = data.created_by;
-                    }
-                    setAlignment(data.alignment || 'text-left');
-                    updateLivePreview();
-                }
+                allAnnouncements = data || [];
+                filteredAnnouncements = [...allAnnouncements];
+                renderArchivePage();
             } catch (err) {
                 console.error('โหลดประกาศไม่สำเร็จ:', err.message);
+                document.getElementById('archive-announcements-list').innerHTML = `<div class="text-center py-8 text-rose-500 text-xs">เกิดข้อผิดพลาดในการโหลดประกาศ: ${err.message}</div>`;
             }
         }
 
-        async function saveAnnouncementToSupabase(event) {
-            event.preventDefault();
-            const feedback = document.getElementById('editor-feedback');
-            const saveBtn = document.getElementById('btn-save-announcement');
+        function handleSearchArchive() {
+            const keyword = (document.getElementById('archive-search-input')?.value || '').toLowerCase().trim();
+            filteredAnnouncements = allAnnouncements.filter(ann =>
+                (ann.title || '').toLowerCase().includes(keyword) ||
+                (ann.context || '').toLowerCase().includes(keyword) ||
+                (ann.created_by || '').toLowerCase().includes(keyword)
+            );
+            currentPage = 1;
+            renderArchivePage();
+        }
 
-            const title = document.getElementById('ann-title').value.trim();
-            const context = document.getElementById('ann-context').value;
-            const target_audience = document.getElementById('ann-target-audience').value;
-            const image_url = document.getElementById('ann-image-url').value.trim() || null;
+        function changeItemsPerPage(val) {
+            itemsPerPage = parseInt(val) || 5;
+            currentPage = 1;
+            renderArchivePage();
+        }
 
-            saveBtn.disabled = true;
-            saveBtn.textContent = 'กำลังบันทึกข้อมูล...';
+        function goToPage(pageNum) {
+            const totalPages = Math.max(1, Math.ceil(filteredAnnouncements.length / itemsPerPage));
+            if (pageNum < 1 || pageNum > totalPages) return;
+            currentPage = pageNum;
+            renderArchivePage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
+        function renderArchivePage() {
+            const listContainer = document.getElementById('archive-announcements-list');
+            const paginationContainer = document.getElementById('pagination-buttons-container');
+            const infoText = document.getElementById('pagination-info-text');
+
+            const totalItems = filteredAnnouncements.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const pageItems = filteredAnnouncements.slice(startIndex, startIndex + itemsPerPage);
+
+            infoText.textContent = `แสดงรายการที่ ${totalItems === 0 ? 0 : startIndex + 1} - ${Math.min(startIndex + itemsPerPage, totalItems)} จากทั้งหมด ${totalItems} ประกาศ (หน้า ${currentPage} / ${totalPages})`;
+
+            if (pageItems.length === 0) {
+                listContainer.innerHTML = `<div class="text-center py-12 text-sm text-slate-400">ไม่พบประกาศในตาราง announcement</div>`;
+            } else {
+                listContainer.innerHTML = pageItems.map(ann => {
+                    const dateStr = ann.created_at ? new Date(ann.created_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                    const alignClass = ann.alignment || 'text-left';
+                    const displayTitle = ann.title || (ann.context ? ann.context.slice(0, 60) + '...' : 'ประกาศในระบบ');
+                    return `
+                        <div onclick="openArchiveDetail('${ann.id}')" class="p-5 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/60 hover:border-amber-500 hover:shadow-md transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
+                            <div class="space-y-1.5 flex-1 ${alignClass}">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-white">${ann.target_audience || 'all'}</span>
+                                    <span class="text-xs font-mono text-slate-400">📅 ${dateStr}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300">👤 Created by: ${ann.created_by || 'dev001'}</span>
+                                    ${ann.image_url ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">🖼️ มีรูปภาพ</span>` : ''}
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">${displayTitle}</h3>
+                                <div class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${formatRichText(ann.context || '')}</div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+                                <a href="announcement_editor.html?id=${encodeURIComponent(ann.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50">แก้ไข</a>
+                                <button type="button" onclick="deleteAnnouncement('${ann.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-600 border border-rose-200 hover:bg-rose-100 cursor-pointer">ลบ</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render Page Numbers (1, 2, 3...)
+            let buttonsHtml = `
+                <button type="button" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40 cursor-pointer">
+                    ← ก่อนหน้า
+                </button>
+            `;
+
+            for (let p = 1; p <= totalPages; p++) {
+                const isActive = p === currentPage;
+                buttonsHtml += `
+                    <button type="button" onclick="goToPage(${p})" class="w-8 h-8 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${isActive ? 'bg-amber-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-100'}">
+                        ${p}
+                    </button>
+                `;
+            }
+
+            buttonsHtml += `
+                <button type="button" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40 cursor-pointer">
+                    ถัดไป →
+                </button>
+            `;
+
+            paginationContainer.innerHTML = buttonsHtml;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function openArchiveDetail(id) {
+            const ann = filteredAnnouncements.find(item => String(item.id) === String(id));
+            if (!ann) return;
+
+            const wrapper = document.getElementById('modal-ann-wrapper');
+            wrapper.classList.remove('text-left', 'text-center', 'text-right');
+            wrapper.classList.add(ann.alignment || 'text-left');
+
+            document.getElementById('modal-ann-badge').textContent = ann.target_audience || 'all';
+            document.getElementById('modal-ann-date').textContent = ann.created_at ? new Date(ann.created_at).toLocaleString('th-TH') : '';
+            document.getElementById('modal-ann-title').textContent = ann.title || 'ประกาศในระบบ';
+            document.getElementById('modal-ann-creator').textContent = ann.created_by || 'dev001';
+            document.getElementById('modal-ann-context').innerHTML = formatRichText(ann.context || '');
+            document.getElementById('modal-ann-edit-link').href = `announcement_editor.html?id=${encodeURIComponent(ann.id)}`;
+
+            const imgBox = document.getElementById('modal-ann-image-box');
+            const imgEl = document.getElementById('modal-ann-image');
+            if (ann.image_url) {
+                imgEl.src = ann.image_url;
+                imgBox.classList.remove('hidden');
+            } else {
+                imgBox.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('archive-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeArchiveDetailModal() {
+            const modal = document.getElementById('archive-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function deleteAnnouncement(id) {
+            if (!confirm('คุณต้องการลบประกาศนี้ออกจาก Supabase ใช่หรือไม่?')) return;
             try {
-                const payload = {
-                    title,
-                    context,
-                    target_audience,
-                    created_by: currentDevUsername,
-                    alignment: currentAlignment,
-                    image_url
-                };
-
-                if (editingId) {
-                    const { error } = await supabaseClient
-                        .from('announcement')
-                        .update(payload)
-                        .eq('id', editingId);
-                    if (error) throw error;
-                } else {
-                    payload.created_at = new Date().toISOString();
-                    const { error } = await supabaseClient
-                        .from('announcement')
-                        .insert([payload]);
-                    if (error) throw error;
-                }
-
-                feedback.textContent = 'บันทึกประกาศลงตาราง announcement ใน Supabase สำเร็จ!';
-                feedback.className = 'p-3.5 rounded-xl text-xs font-bold text-center bg-emerald-50 text-emerald-700 border border-emerald-200';
-                feedback.classList.remove('hidden');
-
-                setTimeout(() => {
-                    goBack();
-                }, 900);
+                const { error } = await supabaseClient.from('announcement').delete().eq('id', id);
+                if (error) throw error;
+                await loadAnnouncementsFromSupabase();
             } catch (err) {
-                feedback.textContent = 'เกิดข้อผิดพลาดในการบันทึก: ' + err.message;
-                feedback.className = 'p-3.5 rounded-xl text-xs font-bold text-center bg-rose-50 text-rose-700 border border-rose-200';
-                feedback.classList.remove('hidden');
-                saveBtn.disabled = false;
-                saveBtn.textContent = '💾 บันทึกประกาศลง Supabase';
+                alert('ลบไม่สำเร็จ: ' + err.message);
             }
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            await loadCreatorUsername();
-
-            const urlParams = new URLSearchParams(window.location.search);
-            editingId = urlParams.get('id');
-
-            if (editingId) {
-                document.getElementById('editor-mode-badge').textContent = 'แก้ไขประกาศ (Edit Mode)';
-                document.getElementById('editor-page-title').textContent = 'แก้ไขรายละเอียดประกาศ';
-                await loadAnnouncementForEdit(editingId);
-            } else {
-                updateLivePreview();
-            }
-
+            await loadAnnouncementsFromSupabase();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         });
     </script>
