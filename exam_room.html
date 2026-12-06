@@ -468,29 +468,40 @@
 
                 const studentAns = String(studentAnswers[idx] || '').trim();
                 const correctAns = String(item.correct_answer || '').trim();
-                const isCorrect = studentAns.toLowerCase() === correctAns.toLowerCase();
-
+                const isCorrect = studentAns !== '' && studentAns.toLowerCase() === correctAns.toLowerCase();
                 if (isCorrect) correctCount++;
 
                 questionDetails.push({
+                    question_id: item.id,
                     qNum: totalValidQuestions,
-                    question_id: item.id || `q-${idx}`,
-                    question_text: item.question_text || '',
+                    question_text: item.question_text,
+                    isCorrect: isCorrect,
                     selectedKey: studentAns,
                     correctKey: correctAns,
-                    isCorrect: isCorrect,
                     scoreEarned: isCorrect ? (parseFloat(item.score) || 1.0) : 0,
                     maxScore: parseFloat(item.score) || 1.0
                 });
             });
 
-            const currentStudentUsername = localStorage.getItem('mockinsight_current_student') || 'somchai123';
+            const currentStudentUsername = localStorage.getItem('mockinsight_current_student') || 'student001';
             const currentPart = examItemsList.find(i => i.question_type === 'section')?.section_title || 'ตอนที่ 1';
 
             if (supabaseClient && examSetId) {
                 try {
+                    // 1. ค้นหา UUID ของนักเรียนจากตาราง students ด้วย username ก่อน
+                    let studentUuid = null;
+                    const { data: stRecord } = await supabaseClient
+                        .from('students')
+                        .select('id')
+                        .eq('username', currentStudentUsername)
+                        .single();
+
+                    if (stRecord && stRecord.id) {
+                        studentUuid = stRecord.id;
+                    }
+
+                    // 2. บันทึกลง exam_results (หากหา UUID ไม่เจอให้ปล่อย undefined เพื่อให้ Supabase gen_random_uuid() อัตโนมัติ)
                     const resultPayload = {
-                        student_id: currentStudentUsername,
                         exam_set_id: examSetId,
                         correct_count: correctCount,
                         total_questions: totalValidQuestions,
@@ -499,9 +510,14 @@
                         question_details: questionDetails,
                         part: currentPart
                     };
+                    if (studentUuid) {
+                        resultPayload.student_id = studentUuid;
+                    }
 
                     await supabaseClient.from('exam_results').insert([resultPayload]);
-                } catch (err) {}
+                } catch (err) {
+                    console.error('Save exam_results error:', err);
+                }
             }
 
             const modal = document.getElementById('completion-wizard-modal');
