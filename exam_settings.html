@@ -64,14 +64,10 @@
                         <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
                         <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
                     </button>
-                    <button onclick="openAccountModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 border border-slate-200 dark:border-slate-700 cursor-pointer">
-                        <i data-lucide="user-cog" class="w-4 h-4 text-sky-600"></i>
-                        <span>Account</span>
-                    </button>
-                    <button onclick="logoutDev()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 border border-rose-200 dark:border-rose-800 transition-colors cursor-pointer">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                        <span>ออกจากระบบ</span>
-                    </button>
+                    <a href="developer_dashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 border border-rose-200 dark:border-rose-800 transition-colors cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>กลับแดชบอร์ด</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -94,65 +90,6 @@
         </div>
     </main>
 
-    <!-- Account Modal -->
-    <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] max-w-lg w-full p-6 sm:p-10 shadow-2xl border border-cyan-100 dark:border-slate-800 relative my-auto max-h-[90vh] overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-            <button type="button" onclick="closeAccountModal()" class="absolute top-6 right-6 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="flex items-center gap-3.5 mb-6 pb-5 border-b border-slate-100 dark:border-slate-800">
-                <div class="w-12 h-12 rounded-2xl bg-slate-900 text-cyan-300 flex items-center justify-center font-extrabold shadow-sm">
-                    DEV
-                </div>
-                <div>
-                    <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Developer Settings</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ตั้งค่าบัญชี, รูปโปรไฟล์, Email และ Fullname</p>
-                </div>
-            </div>
-
-            <form onsubmit="handleUpdateDevAccount(event)" class="space-y-4">
-                <div class="flex flex-col items-center gap-3 p-5 rounded-3xl bg-slate-50/80 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800">
-                    <img id="dev-avatar-preview" src="https://placehold.co/100x100/e0f2fe/0284c7?text=DEV" alt="Preview" 
-                        class="w-24 h-24 rounded-2xl object-cover border-2 border-cyan-200 dark:border-slate-700 shadow-md bg-white" onerror="this.src='https://placehold.co/100x100/e0f2fe/0284c7?text=DEV'">
-                    <div class="text-center">
-                        <label for="dev-avatar-file" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold text-sky-600 dark:text-cyan-400 bg-sky-50 dark:bg-cyan-950/60 border border-sky-200 dark:border-cyan-800 hover:bg-sky-100 cursor-pointer transition-all shadow-2xs">
-                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> เลือกรูปโปรไฟล์ใหม่
-                        </label>
-                        <input id="dev-avatar-file" type="file" accept="image/*" class="hidden" onchange="previewDevAvatar(this)">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">อีเมลผู้พัฒนา (Email)</label>
-                    <input id="dev-acc-email" type="email" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm outline-none font-medium">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">รหัสผ่านใหม่ (Password)</label>
-                    <input id="dev-acc-password" type="password" placeholder="ปล่อยว่างหากไม่ต้องการเปลี่ยน" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm outline-none font-medium">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">ชื่อ - นามสกุล (Fullname)</label>
-                    <input id="dev-acc-fullname" type="text" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm outline-none font-medium">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Role (ตำแหน่ง / ฝ่าย)</label>
-                    <input id="dev-acc-role" type="text" value="Lead Developer" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm outline-none font-medium">
-                </div>
-
-                <div id="dev-acc-feedback" class="hidden p-3 rounded-2xl text-xs font-medium text-center"></div>
-
-                <div class="pt-3 flex gap-3">
-                    <button type="submit" class="flex-1 py-3.5 px-6 rounded-2xl font-bold text-white bg-sky-600 hover:bg-sky-700 cursor-pointer shadow-md shadow-sky-600/20 transition-all">บันทึกข้อมูล</button>
-                    <button type="button" onclick="closeAccountModal()" class="py-3.5 px-6 rounded-2xl font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 cursor-pointer transition-all">ยกเลิก</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- JavaScript Logic -->
     <script>
         const SUPABASE_URL = 'https://gifxmiirpuzdwxuokhbq.supabase.co';
@@ -173,115 +110,11 @@
             document.documentElement.classList.toggle('dark');
         }
 
-        function openAccountModal() {
-            const modal = document.getElementById('account-modal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function closeAccountModal() {
-            const modal = document.getElementById('account-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        function previewDevAvatar(input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const preview = document.getElementById('dev-avatar-preview');
-                    if (preview) preview.src = e.target.result;
-                };
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        async function handleUpdateDevAccount(event) {
-            event.preventDefault();
-            const newEmail = document.getElementById('dev-acc-email').value.trim();
-            const password = document.getElementById('dev-acc-password').value;
-            const role = document.getElementById('dev-acc-role').value;
-            const fullname = document.getElementById('dev-acc-fullname').value;
-            const fileInput = document.getElementById('dev-avatar-file');
-            const feedback = document.getElementById('dev-acc-feedback');
-
-            try {
-                let uploadedAvatarUrl = document.getElementById('dev-avatar-preview').src;
-                if (uploadedAvatarUrl.includes('placehold.co')) uploadedAvatarUrl = null;
-
-                if (fileInput.files && fileInput.files.length > 0) {
-                    const file = fileInput.files[0];
-                    const fileExt = file.name.split('.').pop();
-                    const fileName = `dev_${Date.now()}.${fileExt}`;
-                    
-                    const { error: uploadError } = await supabaseClient.storage.from('profile_pics').upload(fileName, file, { upsert: true });
-                    if (uploadError) throw uploadError;
-
-                    const { data: urlData } = supabaseClient.storage.from('profile_pics').getPublicUrl(fileName);
-                    uploadedAvatarUrl = urlData.publicUrl;
-                }
-
-                const payload = { email: newEmail, role, fullname, avatar_url: uploadedAvatarUrl };
-                if (password && password.trim() !== '') {
-                    payload.password = password;
-                }
-
-                const { error } = await supabaseClient.from('dev').update(payload).eq('email', currentDevEmail);
-                if (error) throw error;
-
-                currentDevEmail = newEmail;
-                localStorage.setItem('mockinsight_current_dev', newEmail);
-                await loadDevProfile();
-
-                if (feedback) {
-                    feedback.textContent = 'อัปเดตข้อมูลสำเร็จ!';
-                    feedback.className = 'p-3 rounded-2xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
-                    feedback.classList.remove('hidden');
-                }
-                setTimeout(() => closeAccountModal(), 1000);
-            } catch (err) {
-                if (feedback) {
-                    feedback.textContent = 'อัปเดตไม่สำเร็จ: ' + err.message;
-                    feedback.className = 'p-3 rounded-2xl text-xs font-medium text-center bg-rose-50 text-rose-700';
-                    feedback.classList.remove('hidden');
-                }
-            }
-        }
-
-        async function loadDevProfile() {
-            try {
-                const { data } = await supabaseClient.from('dev').select('*').eq('email', currentDevEmail).single();
-                if (data) {
-                    if (data.fullname && document.getElementById('dev-acc-fullname')) document.getElementById('dev-acc-fullname').value = data.fullname;
-                    if (data.role && document.getElementById('dev-acc-role')) document.getElementById('dev-acc-role').value = data.role;
-                    if (data.email && document.getElementById('dev-acc-email')) document.getElementById('dev-acc-email').value = data.email;
-                    if (data.avatar_url && document.getElementById('dev-avatar-preview')) document.getElementById('dev-avatar-preview').src = data.avatar_url;
-                }
-            } catch (e) {}
-        }
-
-        function logoutDev() {
-            localStorage.removeItem('mockinsight_current_dev');
-            window.location.href = 'index.html';
-        }
-
         function goBackToDashboard() {
             window.location.href = 'developer_dashboard.html';
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            if (document.getElementById('dev-acc-email')) {
-                document.getElementById('dev-acc-email').value = currentDevEmail;
-            }
-            if (supabaseClient) {
-                await loadDevProfile();
-            }
-
             const urlParams = new URLSearchParams(window.location.search);
             const action = urlParams.get('action');
             editingExamSetId = urlParams.get('id');
@@ -320,8 +153,8 @@
                         section_title: 'ตอนที่ 1: ทั่วไป',
                         order_index: 1,
                         question_text: 'ตัวอย่างโจทย์คำถาม',
-                        question_description: 'geometry',
-                        question_tags: ['geometry'],
+                        question_description: 'general',
+                        question_tags: 'general',
                         score: 1.0,
                         options: [{key:'ก', text:'ตัวเลือก ก'}, {key:'ข', text:'ตัวเลือก ข'}],
                         correct_answer: 'ก',
@@ -330,6 +163,7 @@
                     await loadExamEditorData(data.id);
                 }
             } catch (err) {
+                alert('สร้างชุดข้อสอบใหม่ไม่สำเร็จ: ' + err.message);
                 loadMockDemoExamSet();
             }
         }
@@ -352,7 +186,7 @@
                     question_type: 'multiple',
                     question_text: 'จงหาพื้นที่ของวงกลมที่มีรัศมี 7 เซนติเมตร',
                     question_description: 'geometry',
-                    question_tags: ['geometry'],
+                    question_tags: 'geometry',
                     score: 2.5,
                     alignment: 'text-left',
                     options: [
@@ -381,6 +215,7 @@
 
                 renderExamEditorUI(setObj, qList || [], false);
             } catch (err) {
+                alert('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
                 loadMockDemoExamSet();
             }
         }
@@ -396,7 +231,9 @@
                 const isSecOrIns = qType === 'section' || qType === 'instruction';
                 
                 let tagsStr = '';
-                if (Array.isArray(q.question_tags)) {
+                if (typeof q.question_tags === 'string') {
+                    tagsStr = q.question_tags;
+                } else if (Array.isArray(q.question_tags)) {
                     tagsStr = q.question_tags.join(', ');
                 } else if (q.question_description) {
                     tagsStr = q.question_description;
@@ -856,16 +693,6 @@
             }).filter(t => t.length > 1) : [];
 
             if (editingExamSetId === 'mock-demo-set-001' || !supabaseClient) {
-                editingExamSetTags = [...selectedTags];
-                document.getElementById('display-set-title').textContent = title;
-                document.getElementById('display-set-desc').textContent = description;
-                document.getElementById('display-set-tags-container').innerHTML = editingExamSetTags.map(t => `<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 border border-sky-200">${t}</span>`).join('');
-                if (feedback) {
-                    feedback.textContent = 'บันทึก Header & Tags สำเร็จ!';
-                    feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
-                    feedback.classList.remove('hidden');
-                    setTimeout(() => feedback.classList.add('hidden'), 2000);
-                }
                 return;
             }
 
@@ -879,29 +706,26 @@
                     setTimeout(() => feedback.classList.add('hidden'), 2000);
                 }
             } catch (err) {
-                if (feedback) {
-                    feedback.textContent = 'บันทึกไม่สำเร็จ: ' + err.message;
-                    feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-rose-50 text-rose-700';
-                    feedback.classList.add('hidden');
-                }
+                alert('บันทึก Header ไม่สำเร็จ: ' + err.message);
             }
         }
 
         async function saveAllSubChanges() {
             const feedback = document.getElementById('sub-feedback');
             if (editingExamSetId === 'mock-demo-set-001' || !supabaseClient) {
-                if (feedback) {
-                    feedback.textContent = 'บันทึกการแก้ไขทั้งหมดเรียบร้อย!';
-                    feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
-                    feedback.classList.remove('hidden');
-                }
-                setTimeout(() => window.location.href = 'developer_dashboard.html', 1000);
+                window.location.href = 'developer_dashboard.html';
                 return;
             }
+
             try {
-                await supabaseClient.from('questions').delete().eq('exam_set_id', editingExamSetId);
+                // 1. ลบคำถามเก่าทั้งหมดของชุดข้อสอบนี้ก่อน
+                const { error: delError } = await supabaseClient.from('questions').delete().eq('exam_set_id', editingExamSetId);
+                if (delError) throw delError;
+
                 let currentSectionName = 'ตอนที่ 1';
                 const nowTimestamp = new Date().toISOString();
+
+                // 2. วนลูป Insert คำถามใหม่ทีละข้อ
                 for (let i = 0; i < editingQuestionsList.length; i++) {
                     const q = editingQuestionsList[i];
                     if (q.item_type === 'section') {
@@ -914,7 +738,6 @@
                     const isQuestion = !isSection && !isInstruction;
                     const qType = isQuestion ? (q.question_type || 'multiple') : (isSection ? 'section' : 'instruction');
 
-                    // Handle question_tags as text matching Supabase schema
                     const rawTagsInput = q.question_tags_input || '';
                     const tagsStringValue = rawTagsInput.trim();
 
@@ -932,15 +755,18 @@
                         correct_answer: isQuestion ? (q.correct_answer || '') : null,
                         created_at: nowTimestamp
                     };
-                    await supabaseClient.from('questions').insert([payload]);
+
+                    const { error: insertErr } = await supabaseClient.from('questions').insert([payload]);
+                    if (insertErr) {
+                        throw new Error(`ข้อที่ ${i + 1} บันทึกไม่สำเร็จ: ${insertErr.message}`);
+                    }
                 }
-                if (feedback) {
-                    feedback.textContent = 'บันทึกการแก้ไขพร้อมรักษา Headers และ Passages ลง Supabase สำเร็จ!';
-                    feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
-                    feedback.classList.remove('hidden');
-                }
-                setTimeout(() => window.location.href = 'developer_dashboard.html', 1000);
+
+                alert('บันทึกคำถามทั้งหมดลงตาราง Supabase สำเร็จเรียบร้อยแล้ว!');
+                window.location.href = 'developer_dashboard.html';
             } catch (err) {
+                console.error('Save error:', err);
+                alert('เกิดข้อผิดพลาดในการบันทึก: ' + err.message);
                 if (feedback) {
                     feedback.textContent = 'บันทึกไม่สำเร็จ: ' + err.message;
                     feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-rose-50 text-rose-700';
