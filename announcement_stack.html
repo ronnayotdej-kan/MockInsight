@@ -84,7 +84,7 @@
                         <i data-lucide="layers" class="w-3.5 h-3.5"></i> รวบรวมประกาศทั้งหมดใน Supabase
                     </span>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">ประกาศทั้งหมด (Announcements)</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">คลิกที่ประกาศแต่ละรายการเพื่อดูรายละเอียด หรือกดปุ่มแก้ไข/สร้างใหม่</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">คลิกที่ประกาศแต่ละรายการเพื่อดูรายละเอียด</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
@@ -99,9 +99,7 @@
                         </select>
                     </div>
 
-                    <a href="announcement_editor.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i> สร้างประกาศใหม่
-                    </a>
+                    <!-- ปุ่มสร้างประกาศใหม่ถูกนำออกถาวรตามคำขอ -->
                 </div>
             </div>
 
@@ -148,7 +146,6 @@
                     <img id="modal-ann-image" src="" alt="Announcement Attachment" class="max-h-72 rounded-xl border border-slate-200 dark:border-slate-700 mx-auto object-contain">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <a id="modal-ann-edit-link" href="announcement_editor.html" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-sm">✏️ แก้ไขประกาศนี้</a>
                     <button type="button" onclick="closeArchiveDetailModal()" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 cursor-pointer shadow-sm">ปิดหน้าต่าง</button>
                 </div>
             </div>
@@ -190,7 +187,19 @@
                     .order('created_at', { ascending: false });
 
                 if (error) throw error;
-                allAnnouncements = data || [];
+                const rawAnnouncements = data || [];
+
+                const isStudentView = localStorage.getItem('mockinsight_current_student') && !localStorage.getItem('mockinsight_current_dev');
+
+                if (isStudentView) {
+                    allAnnouncements = rawAnnouncements.filter(ann => {
+                        const aud = (ann.target_audience || 'all').toLowerCase();
+                        return aud === 'students' || aud === 'all';
+                    });
+                } else {
+                    allAnnouncements = rawAnnouncements;
+                }
+
                 filteredAnnouncements = [...allAnnouncements];
                 renderArchivePage();
             } catch (err) {
@@ -257,10 +266,6 @@
                                 <h3 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">${displayTitle}</h3>
                                 <div class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${formatRichText(ann.context || '')}</div>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
-                                <a href="announcement_editor.html?id=${encodeURIComponent(ann.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50">แก้ไข</a>
-                                <button type="button" onclick="deleteAnnouncement('${ann.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-600 border border-rose-200 hover:bg-rose-100 cursor-pointer">ลบ</button>
-                            </div>
                         </div>
                     `;
                 }).join('');
@@ -305,7 +310,6 @@
             document.getElementById('modal-ann-title').textContent = ann.title || 'ประกาศในระบบ';
             document.getElementById('modal-ann-creator').textContent = ann.created_by || 'dev001';
             document.getElementById('modal-ann-context').innerHTML = formatRichText(ann.context || '');
-            document.getElementById('modal-ann-edit-link').href = `announcement_editor.html?id=${encodeURIComponent(ann.id)}`;
 
             const imgBox = document.getElementById('modal-ann-image-box');
             const imgEl = document.getElementById('modal-ann-image');
@@ -325,17 +329,6 @@
             const modal = document.getElementById('archive-detail-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
-
-        async function deleteAnnouncement(id) {
-            if (!confirm('คุณต้องการลบประกาศนี้ออกจาก Supabase ใช่หรือไม่?')) return;
-            try {
-                const { error } = await supabaseClient.from('announcement').delete().eq('id', id);
-                if (error) throw error;
-                await loadAnnouncementsFromSupabase();
-            } catch (err) {
-                alert('ลบไม่สำเร็จ: ' + err.message);
-            }
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
