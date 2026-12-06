@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MockInsight - สถิติชุดข้อสอบ</title>
+    <title>MockInsight - ผลคะแนนและสถิติการสอบ</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -15,10 +15,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons (Fixed version and initialization) -->
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Supabase JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- KaTeX for LaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderAllMath();"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -54,14 +58,14 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 sm:h-20">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-md">
-                        <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
                     </div>
                     <div>
                         <span class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                             Mock<span class="text-sky-600 dark:text-cyan-400">Insight</span>
                         </span>
-                        <span class="block text-[11px] text-amber-600 dark:text-amber-400 font-semibold">Exam Statistics</span>
+                        <span class="block text-[11px] text-sky-700 dark:text-cyan-300 font-semibold">Student Analytics</span>
                     </div>
                 </div>
 
@@ -70,116 +74,92 @@
                         <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
                         <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
                     </button>
-                    <a href="developer_dashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 border border-slate-200 dark:border-slate-700">
-                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                        <span>กลับ Developer Console</span>
+                    <a href="student_dashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 border border-slate-200 dark:border-slate-700">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-600"></i>
+                        <span>กลับ Student Dashboard</span>
                     </a>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Container -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
-        
-        <!-- Hero Card -->
         <div class="card-gradient rounded-3xl p-6 sm:p-10 border border-cyan-200 dark:border-slate-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="space-y-2 text-center md:text-left">
-                <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200">
-                    📈 สถิติและผลคะแนนภาพรวมชุดข้อสอบ (Supabase Connected)
+                <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-[#DEFDFF] dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 border border-cyan-200">
+                    📊 รายงานผลการวิเคราะห์ข้อสอบจาก Supabase (Analytics Report)
                 </span>
-                <h1 id="stats-exam-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
-                    ข้อสอบคณิตศาสตร์และวิทยาศาสตร์ ชุดที่ 1
+                <h1 id="report-exam-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+                    กำลังโหลดข้อมูลข้อสอบ...
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                    วิเคราะห์ผลคะแนนเฉลี่ย, คะแนนสูงสุด-ต่ำสุด และตารางรายชื่อผู้เข้าสอบทั้งหมดจากตาราง exam_results
+                <p id="report-student-info" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    วิเคราะห์เวลาที่ใช้ ความแม่นยำรายข้อ และรายละเอียดวิธีทำ
                 </p>
             </div>
+
             <div class="flex items-center gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-cyan-100 dark:border-slate-800 shadow-sm shrink-0">
                 <div class="text-center">
-                    <span class="text-xs font-semibold text-slate-500 block">ผู้เข้าสอบทั้งหมด</span>
-                    <div id="stat-total-examinees" class="text-3xl sm:text-4xl font-extrabold text-amber-600 mt-0.5">0 คน</div>
+                    <span class="text-xs font-semibold text-slate-500 block">ข้อที่ทำถูก</span>
+                    <div id="report-correct-count-val" class="text-3xl sm:text-4xl font-extrabold text-sky-600 dark:text-cyan-400 mt-0.5">-- / --</div>
+                </div>
+                <div class="w-px h-12 bg-slate-200 dark:bg-slate-800"></div>
+                <div class="text-center">
+                    <span class="text-xs font-semibold text-slate-500 block">ร้อยละความถูกต้อง</span>
+                    <div id="report-percentage" class="text-3xl sm:text-4xl font-extrabold text-emerald-600 mt-0.5">--%</div>
                 </div>
             </div>
         </div>
 
-        <!-- Metrics Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-cyan-100 dark:border-slate-800 shadow-sm flex items-center justify-between">
                 <div>
-                    <span class="text-xs font-semibold text-slate-500">คะแนนเฉลี่ย (Average)</span>
-                    <div id="stat-avg-score" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">-- / 30</div>
-                    <p class="text-xs text-sky-600 dark:text-cyan-400 mt-1">ภาพรวมจาก Supabase</p>
+                    <span class="text-xs font-semibold text-slate-500">เวลาที่ใช้ทั้งหมด (time)</span>
+                    <div id="report-time-spent" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">-- นาที</div>
+                    <p class="text-xs text-sky-600 dark:text-cyan-400 mt-1">บันทึกจากตาราง exam_results</p>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center">
-                    <i data-lucide="award" class="w-6 h-6"></i>
-                </div>
-            </div>
-
-            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-cyan-100 dark:border-slate-800 shadow-sm flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-500">คะแนนสูงสุด (Highest)</span>
-                    <div id="stat-max-score" class="text-2xl font-extrabold text-emerald-600 mt-1">-- / 30</div>
-                    <p class="text-xs text-emerald-600 mt-1">สถิติยอดเยี่ยม</p>
-                </div>
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center">
-                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                <div class="w-12 h-12 rounded-2xl bg-[#DEFDFF] dark:bg-cyan-950 text-sky-600 dark:text-cyan-400 flex items-center justify-center">
+                    <i data-lucide="clock" class="w-6 h-6"></i>
                 </div>
             </div>
 
             <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-cyan-100 dark:border-slate-800 shadow-sm flex items-center justify-between">
                 <div>
-                    <span class="text-xs font-semibold text-slate-500">คะแนนต่ำสุด (Lowest)</span>
-                    <div id="stat-min-score" class="text-2xl font-extrabold text-rose-500 mt-1">-- / 30</div>
-                    <p class="text-xs text-slate-400 mt-1">ผลคะแนนต่ำสุด</p>
+                    <span class="text-xs font-semibold text-slate-500">พาร์ทข้อสอบ (part)</span>
+                    <div id="report-part-val" class="text-lg font-extrabold text-slate-900 dark:text-white mt-1">--</div>
+                    <p class="text-xs text-emerald-600 mt-1">ตอนที่กำลังสอบ</p>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950 text-rose-500 flex items-center justify-center">
-                    <i data-lucide="trending-down" class="w-6 h-6"></i>
+                <div class="w-12 h-12 rounded-2xl bg-[#DEFDFF] dark:bg-cyan-950 text-sky-600 dark:text-cyan-400 flex items-center justify-center">
+                    <i data-lucide="layers" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-cyan-100 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-500">จำนวนข้อทั้งหมด</span>
+                    <div id="report-total-q-val" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">-- ข้อ</div>
+                    <p class="text-xs text-emerald-600 mt-1">total_questions</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-[#DEFDFF] dark:bg-cyan-950 text-sky-600 dark:text-cyan-400 flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-6 h-6"></i>
                 </div>
             </div>
         </div>
 
-        <!-- Results Table Section -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-cyan-100 dark:border-slate-800 shadow-sm space-y-6">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
                 <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <i data-lucide="users" class="w-5 h-5 text-amber-600"></i>
-                    <span>รายชื่อผู้เข้าสอบและผลคะแนนรายบุคคลจาก Supabase</span>
+                    <i data-lucide="list-checks" class="w-5 h-5 text-sky-600"></i>
+                    <span>ผลการตรวจคำตอบรายข้อ (question_details)</span>
                 </h3>
-                <span class="text-xs text-slate-400 font-mono">Supabase exam_results</span>
+                <span class="text-xs text-slate-400 font-mono">KaTeX Math Rendering Enabled</span>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-100 dark:border-slate-800 text-xs font-bold text-slate-400">
-                            <th class="py-3 px-4">นักเรียน (Username / ID)</th>
-                            <th class="py-3 px-4">คะแนนที่ได้</th>
-                            <th class="py-3 px-4">ร้อยละ (%)</th>
-                            <th class="py-3 px-4">เวลาที่ใช้</th>
-                            <th class="py-3 px-4">วันที่ส่งข้อสอบ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="exam-results-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">
-                        <tr>
-                            <td colspan="5" class="text-center py-10 text-slate-400">กำลังโหลดผลคะแนนจาก Supabase...</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div id="analytics-questions-list" class="space-y-4">
+                <div class="text-center py-10 text-xs text-slate-400">กำลังดึงข้อมูลผลคะแนนจาก Supabase...</div>
             </div>
         </div>
-
-        <!-- Bottom Navigation -->
-        <div class="flex justify-end pt-2">
-            <a href="developer_dashboard.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-all shadow-sm">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>กลับสู่ Developer Console</span>
-            </a>
-        </div>
-
     </main>
 
-    <!-- JavaScript Statistics Logic with Supabase -->
     <script>
         const SUPABASE_URL = 'https://gifxmiirpuzdwxuokhbq.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
@@ -194,105 +174,110 @@
             document.documentElement.classList.toggle('dark');
         }
 
-        function refreshIcons() {
-            if (typeof lucide !== 'undefined' && lucide.createIcons) {
-                try {
-                    lucide.createIcons();
-                } catch (e) {}
-            }
+        function renderAllMath() {
+            try {
+                if (window.renderMathInElement) {
+                    window.renderMathInElement(document.body, {
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
+                        throwOnError: false
+                    });
+                }
+            } catch (e) {}
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
             const urlParams = new URLSearchParams(window.location.search);
             const examSetId = urlParams.get('id');
-            const examTitle = urlParams.get('title') || 'ข้อสอบคณิตศาสตร์และวิทยาศาสตร์ ชุดที่ 1';
-            document.getElementById('stats-exam-title').textContent = examTitle;
+            const examTitleParam = urlParams.get('title') || 'ชุดข้อสอบจำลอง MockInsight';
+            const currentStudentUsername = localStorage.getItem('mockinsight_current_student') || 'somchai123';
+
+            document.getElementById('report-exam-title').textContent = examTitleParam;
 
             if (!supabaseClient) {
-                renderMockStatistics();
-                refreshIcons();
+                renderMockAnalytics();
                 return;
             }
 
             try {
-                let query = supabaseClient.from('exam_results').select('*');
-                if (examSetId) {
-                    query = query.eq('exam_set_id', examSetId);
-                }
-                const { data: results, error } = await query.order('score', { ascending: false });
+                let query = supabaseClient.from('exam_results').select('*').eq('student_id', currentStudentUsername);
+                if (examSetId) query = query.eq('exam_set_id', examSetId);
+                
+                const { data: results, error } = await query.order('submitted_at', { ascending: false }).limit(1);
 
-                if (error) throw error;
-                renderStatisticsData(results || []);
+                if (error || !results || results.length === 0) {
+                    renderMockAnalytics(examTitleParam);
+                    return;
+                }
+
+                renderAnalyticsData(results[0]);
             } catch (err) {
-                renderMockStatistics();
+                renderMockAnalytics(examTitleParam);
             }
 
-            refreshIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         });
 
-        function renderStatisticsData(results) {
-            const totalExamineesEl = document.getElementById('stat-total-examinees');
-            const avgScoreEl = document.getElementById('stat-avg-score');
-            const maxScoreEl = document.getElementById('stat-max-score');
-            const minScoreEl = document.getElementById('stat-min-score');
-            const tbody = document.getElementById('exam-results-tbody');
+        function renderAnalyticsData(res) {
+            const correctCount = res.correct_count !== undefined ? res.correct_count : 0;
+            const totalQ = res.total_questions || (res.question_details ? res.question_details.length : 10);
+            const percentage = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
+            const timeSeconds = res.time || 0;
+            const partName = res.part || 'ตอนที่ 1';
 
-            totalExamineesEl.textContent = `${results.length} คน`;
+            document.getElementById('report-student-info').textContent = `ผู้สอบ: @${res.student_id} | ส่งข้อสอบเมื่อ: ${res.submitted_at ? new Date(res.submitted_at).toLocaleString('th-TH') : '-'}`;
+            document.getElementById('report-correct-count-val').textContent = `${correctCount} / ${totalQ}`;
+            document.getElementById('report-percentage').textContent = `${percentage}%`;
 
-            if (results.length === 0) {
-                avgScoreEl.textContent = `0 / 30`;
-                maxScoreEl.textContent = `0 / 30`;
-                minScoreEl.textContent = `0 / 30`;
-                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-10 text-slate-400">ยังไม่มีนักเรียนทำข้อสอบชุดนี้ในฐานข้อมูล exam_results</td></tr>`;
-                refreshIcons();
+            const mins = Math.floor(timeSeconds / 60);
+            const secs = timeSeconds % 60;
+            document.getElementById('report-time-spent').textContent = `${mins} นาที ${secs} วิ`;
+            document.getElementById('report-part-val').textContent = partName;
+            document.getElementById('report-total-q-val').textContent = `${totalQ} ข้อ`;
+
+            const details = res.question_details || [];
+            const container = document.getElementById('analytics-questions-list');
+
+            if (details.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">ไม่มีข้อมูลรายละเอียดรายข้อในฐานข้อมูล</div>`;
                 return;
             }
 
-            let sumScore = 0;
-            let maxScore = -1;
-            let minScore = 999999;
-            let maxTotal = 30;
-
-            results.forEach(r => {
-                const sc = parseFloat(r.score) || 0;
-                sumScore += sc;
-                maxTotal = parseFloat(r.total_score) || 30;
-                if (sc > maxScore) maxScore = sc;
-                if (sc < minScore) minScore = sc;
-            });
-
-            const avgScore = (sumScore / results.length).toFixed(1);
-            avgScoreEl.textContent = `${avgScore} / ${maxTotal}`;
-            maxScoreEl.textContent = `${maxScore} / ${maxTotal}`;
-            minScoreEl.textContent = `${minScore} / ${maxTotal}`;
-
-            tbody.innerHTML = results.map(r => {
-                const dateStr = r.submitted_at ? new Date(r.submitted_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
-                const timeMin = Math.floor((r.time || 0) / 60);
-                const timeSec = (r.time || 0) % 60;
-                const timeStr = `${timeMin} นาที ${timeSec} วิ`;
-                const pct = r.percentage !== undefined ? r.percentage : Math.round(((r.score || 0) / (r.total_score || 30)) * 100);
-
+            container.innerHTML = details.map((item, idx) => {
+                const isCorrect = item.isCorrect;
                 return `
-                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-950 transition-colors">
-                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">@${r.username || r.student_id || 'unknown'}</td>
-                        <td class="py-3 px-4 text-sky-600 dark:text-cyan-400 font-extrabold">${r.score} / ${r.total_score || 30}</td>
-                        <td class="py-3 px-4 font-bold text-emerald-600">${pct}%</td>
-                        <td class="py-3 px-4 font-mono text-slate-500">${timeStr}</td>
-                        <td class="py-3 px-4 text-slate-400">${dateStr}</td>
-                    </tr>
+                    <div class="p-4 sm:p-5 rounded-2xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-rose-200 bg-rose-50/40 dark:bg-rose-950/20'} space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-xl ${isCorrect ? 'bg-emerald-500' : 'bg-rose-500'} text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                    ${isCorrect ? '✓' : '✕'}
+                                </span>
+                                <span class="text-sm font-bold text-slate-900 dark:text-white">ข้อที่ ${item.qNum || (idx + 1)}: ${item.question_text || 'โจทย์คำถาม'}</span>
+                            </div>
+                            <span class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 shrink-0">คะแนน: ${item.scoreEarned || 0}/${item.maxScore || 1}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 pl-9">
+                            <span>คุณตอบ: <strong class="${isCorrect ? 'text-emerald-700' : 'text-rose-600'}">${item.selectedKey || 'ไม่ได้ตอบ'}</strong> ${!isCorrect ? `(เฉลย: <strong class="text-emerald-600">${item.correctKey || '-'}</strong>)` : ''}</span>
+                        </div>
+                    </div>
                 `;
             }).join('');
-            refreshIcons();
+
+            renderAllMath();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function renderMockStatistics() {
-            const mockResults = [
-                { username: 'somchai123', score: 28, total_score: 30, percentage: 93.3, time: 1120, submitted_at: new Date().toISOString() },
-                { username: 'suda_a', score: 25, total_score: 30, percentage: 83.3, time: 1350, submitted_at: new Date(Date.now() - 3600000).toISOString() },
-                { username: 'wichai_b', score: 19, total_score: 30, percentage: 63.3, time: 1780, submitted_at: new Date(Date.now() - 7200000).toISOString() }
-            ];
-            renderStatisticsData(mockResults);
+        function renderMockAnalytics(customTitle) {
+            renderAnalyticsData({
+                student_id: localStorage.getItem('mockinsight_current_student') || 'somchai123',
+                correct_count: 8,
+                total_questions: 10,
+                time: 1120,
+                submitted_at: new Date().toISOString(),
+                part: 'ตอนที่ 1',
+                question_details: [
+                    { qNum: 1, question_text: 'จงหาค่าของ $3 + 5$', isCorrect: true, selectedKey: 'ข', correctKey: 'ข', scoreEarned: 1, maxScore: 1 }
+                ]
+            });
         }
     </script>
 </body>
