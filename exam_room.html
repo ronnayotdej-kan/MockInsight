@@ -445,9 +445,9 @@
 
                 if (item.audio_file_name) {
                     html += `
-                        <div class="my-3 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 flex items-center gap-3">
+                        <div class="my-3 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 flex flex-col gap-2">
                             <span class="text-xs font-bold text-amber-800 dark:text-amber-300">🔊 เสียงประกอบโจทย์:</span>
-                            <audio controls src="${item.audio_file_name}" class="w-full h-9"></audio>
+                            <audio controls src="${item.audio_file_name}" class="w-full h-10"></audio>
                         </div>
                     `;
                 }
