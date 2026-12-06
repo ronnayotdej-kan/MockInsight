@@ -239,7 +239,7 @@
         let activeTab = 'favorites'; // 'favorites' | 'all' | 'history'
         
         let allExamSets = [];
-        let studentFavorites = ['demo-set-1', '1', '2', '3']; 
+        let studentFavorites = []; // Loaded from Supabase 'fev' column
         let studentHistory = []; 
         let allSystemStudents = [];
         let activeSelectedTags = [];
@@ -412,10 +412,22 @@
                     document.getElementById('student-level-badge').textContent = `ระดับชั้น: ${stData.level || 'ทั่วไป'}`;
                     const avatarUrl = stData.avatar_url || stData.profile_pic_url;
                     if (avatarUrl) document.getElementById('student-avatar').src = avatarUrl;
+
+                    // โหลดรายการโปรดจาก column 'fev' ใน Supabase (รองรับทั้งอาเรย์และ string)
+                    if (stData.fev) {
+                        if (Array.isArray(stData.fev)) {
+                            studentFavorites = stData.fev.map(String);
+                        } else if (typeof stData.fev === 'string') {
+                            studentFavorites = stData.fev.split(',').map(s => s.trim()).filter(Boolean);
+                        }
+                    } else {
+                        studentFavorites = [];
+                    }
                 } else {
                     document.getElementById('student-name-display').textContent = currentStudentUsername;
                     document.getElementById('student-username-display').textContent = `@${currentStudentUsername}`;
                     document.getElementById('student-level-badge').textContent = 'ระดับชั้น: ทั่วไป';
+                    studentFavorites = [];
                 }
 
                 const { data: setsData } = await supabaseClient.from('exam_sets').select('*');
@@ -436,12 +448,6 @@
                     studentHistory = histData || [];
                 } catch (e) {
                     studentHistory = [];
-                }
-
-                if (studentHistory.length === 0) {
-                    studentHistory = [
-                        { id: 'h1', title: 'ข้อสอบคณิตศาสตร์ ม.ปลาย ชุดที่ 1', score: 28, total_score: 30, percentage: 93.3, created_at: new Date().toISOString() }
-                    ];
                 }
 
                 populateTagDropdown();
@@ -655,13 +661,24 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function toggleFavorite(setId) {
+        async function toggleFavorite(setId) {
             const sid = String(setId);
             if (studentFavorites.includes(sid)) {
                 studentFavorites = studentFavorites.filter(id => id !== sid);
             } else {
                 studentFavorites.push(sid);
             }
+
+            // บันทึกอัปเดตลง column 'fev' ใน Supabase ทันที
+            try {
+                await supabaseClient
+                    .from('students')
+                    .update({ fev: studentFavorites })
+                    .eq('username', currentStudentUsername);
+            } catch (err) {
+                console.error('ไม่สามารถบันทึกรายการโปรดลง Supabase ได้:', err.message);
+            }
+
             renderActiveTabContent();
         }
 
