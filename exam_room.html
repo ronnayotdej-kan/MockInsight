@@ -363,14 +363,14 @@
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
                         <div class="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
                             <span>ข้อ ${qNum}</span>
-                            <span class="text-[11px] text-sky-600">${currentAns ? `ตอบ: ${currentAns}` : 'ยังไม่ตอบ'}</span>
+                            <span class="text-[11px] text-sky-600" id="omr-status-${idx}">${currentAns ? `ตอบ: ${currentAns}` : 'ยังไม่ตอบ'}</span>
                         </div>
                 `;
 
                 if (isFill) {
                     html += `
                         <div>
-                            <input type="text" value="${currentAns}" oninput="saveAnswerAndRefresh(${idx}, this.value)" 
+                            <input type="text" id="omr-fill-${idx}" value="${currentAns}" oninput="handleFillInput(${idx}, this.value)" 
                                 placeholder="พิมพ์คำตอบ..." class="w-full px-3 py-1.5 rounded-xl border border-sky-300 dark:border-cyan-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none">
                         </div>
                     `;
@@ -456,7 +456,7 @@
                     html += `
                         <div class="space-y-3 pt-3">
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">พิมพ์คำตอบของคุณ (Fill in the blank):</label>
-                            <input type="text" value="${currentAns}" oninput="saveAnswerAndRefresh(${currentQuestionIndex}, this.value)" 
+                            <input type="text" id="main-fill-${currentQuestionIndex}" value="${currentAns}" oninput="handleFillInput(${currentQuestionIndex}, this.value)" 
                                 placeholder="พิมพ์คำตอบที่นี่..." class="w-full px-4 py-3 rounded-2xl border border-sky-300 dark:border-cyan-700 bg-slate-50 dark:bg-slate-950 text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500">
                         </div>
                     `;
@@ -481,6 +481,36 @@
             container.innerHTML = html;
             if (typeof lucide !== 'undefined') lucide.createIcons();
             renderMath(container);
+        }
+
+        function handleFillInput(idx, val) {
+            studentAnswers[idx] = val;
+            // Update OMR and Stack line counters instantly without full re-render
+            let answeredCount = 0, totalValidQuestions = 0;
+            examItemsList.forEach((item, i) => {
+                if (item.question_type !== 'section' && item.question_type !== 'instruction') {
+                    totalValidQuestions++;
+                    if (studentAnswers[i] !== undefined && studentAnswers[i] !== '') answeredCount++;
+                }
+            });
+            document.getElementById('answered-count-badge').textContent = `ตอบแล้ว ${answeredCount}/${totalValidQuestions} ข้อ`;
+            document.getElementById('omr-progress-text').textContent = `${answeredCount}/${totalValidQuestions} ตอบแล้ว`;
+            
+            const omrStatus = document.getElementById(`omr-status-${idx}`);
+            if (omrStatus) omrStatus.textContent = val ? `ตอบ: ${val}` : 'ยังไม่ตอบ';
+
+            // Sync both inputs (main card and OMR) smoothly
+            const mainInput = document.getElementById(`main-fill-${idx}`);
+            const omrInput = document.getElementById(`omr-fill-${idx}`);
+            if (mainInput && mainInput.value !== val) mainInput.value = val;
+            if (omrInput && omrInput.value !== val) omrInput.value = val;
+
+            const submitWrapper = document.getElementById('final-submit-wrapper');
+            if (totalValidQuestions > 0 && answeredCount === totalValidQuestions) {
+                submitWrapper.classList.remove('hidden');
+            } else {
+                submitWrapper.classList.add('hidden');
+            }
         }
 
         function saveAnswerAndRefresh(idx, val) {
