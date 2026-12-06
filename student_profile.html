@@ -15,8 +15,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Lucide Icons (Fixed version and initialization) -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
     <!-- Supabase JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
@@ -79,10 +79,7 @@
         </div>
     </header>
 
-    <!-- Main Container -->
     <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
-        
-        <!-- Student Profile Card -->
         <div class="card-gradient rounded-3xl p-6 sm:p-8 border border-cyan-200 dark:border-slate-800 shadow-xl flex flex-col sm:flex-row items-center sm:items-start gap-6">
             <img id="profile-avatar" src="https://placehold.co/120x120/e0f2fe/0284c7?text=User" alt="Student Profile" 
                 class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover border-4 border-white dark:border-slate-700 shadow-md bg-white shrink-0" 
@@ -98,41 +95,20 @@
             </div>
         </div>
 
-        <!-- Exam History Stack Section -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-cyan-100 dark:border-slate-800 shadow-sm space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <i data-lucide="clipboard-list" class="w-5 h-5 text-sky-600"></i>
-                        <span>ประวัติการทำข้อสอบ (Exam History Stack)</span>
+                        <span>ประวัติการทำข้อสอบจาก exam_results</span>
                     </h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">รายการข้อสอบที่นักเรียนเคยทำเสร็จแล้วในระบบ</p>
-                </div>
-
-                <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span class="text-xs font-semibold text-slate-500">แสดงหน้าละ:</span>
-                    <select id="profile-items-per-page" onchange="changeProfileItemsPerPage(this.value)" class="text-xs font-bold text-sky-600 bg-transparent outline-none cursor-pointer">
-                        <option value="3">3 รายการ</option>
-                        <option value="5" selected>5 รายการ</option>
-                        <option value="10">10 รายการ</option>
-                    </select>
                 </div>
             </div>
 
-            <!-- Exam History Stack List -->
             <div id="exam-history-stack-container" class="space-y-3">
                 <div class="text-center py-10 text-xs text-slate-400">กำลังโหลดประวัติการสอบ...</div>
             </div>
-
-            <!-- Pagination Controls (1, 2, 3...) -->
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <span id="profile-pagination-info" class="text-xs font-medium text-slate-500">กำลังแสดงหน้า 1</span>
-                <div id="profile-pagination-buttons" class="flex flex-wrap items-center gap-1.5">
-                    <!-- Page 1, 2, 3... buttons -->
-                </div>
-            </div>
         </div>
-
     </main>
 
     <script>
@@ -140,153 +116,64 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        let currentUsername = '';
-        let currentStudentExams = [];
-        let profileCurrentPage = 1;
-        let profileItemsPerPage = 5;
-
         function toggleTheme() {
             document.documentElement.classList.toggle('dark');
         }
 
-        async function loadStudentProfileData() {
+        window.addEventListener('DOMContentLoaded', async () => {
             const urlParams = new URLSearchParams(window.location.search);
-            currentUsername = urlParams.get('username');
+            const username = urlParams.get('username');
 
-            if (!currentUsername) {
-                document.getElementById('profile-fullname').textContent = 'ไม่พบข้อมูลนักเรียน';
+            if (!username) {
+                if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
                 return;
             }
 
             try {
-                const { data: studentData, error: studentError } = await supabaseClient
-                    .from('students')
-                    .select('*')
-                    .eq('username', currentUsername)
-                    .single();
-
-                if (studentError || !studentData) throw new Error('ไม่พบข้อมูลนักเรียนในระบบ');
-
-                document.getElementById('profile-fullname').textContent = studentData.fullname || studentData.username;
-                document.getElementById('profile-username-val').textContent = `@${studentData.username}`;
-                document.getElementById('profile-level-badge').textContent = `ระดับชั้น: ${studentData.level || 'ทั่วไป'}`;
-                document.getElementById('profile-email').textContent = studentData.email || 'ไม่มีอีเมล';
-                
-                const avatarUrl = studentData.avatar_url || studentData.profile_pic_url;
-                if (avatarUrl) {
-                    document.getElementById('profile-avatar').src = avatarUrl;
+                const { data: studentData } = await supabaseClient.from('students').select('*').eq('username', username).single();
+                if (studentData) {
+                    document.getElementById('profile-fullname').textContent = studentData.fullname || studentData.username;
+                    document.getElementById('profile-username-val').textContent = `@${studentData.username}`;
+                    document.getElementById('profile-level-badge').textContent = `ระดับชั้น: ${studentData.level || 'ทั่วไป'}`;
+                    document.getElementById('profile-email').textContent = studentData.email || 'ไม่มีอีเมล';
+                    if (studentData.avatar_url || studentData.profile_pic_url) {
+                        document.getElementById('profile-avatar').src = studentData.avatar_url || studentData.profile_pic_url;
+                    }
                 }
 
-                let examHistory = [];
-                try {
-                    const { data: historyData } = await supabaseClient
-                        .from('exam_results')
-                        .select('*')
-                        .eq('username', currentUsername)
-                        .order('created_at', { ascending: false });
-                    if (historyData) examHistory = historyData;
-                } catch (e) {}
+                const { data: historyData } = await supabaseClient.from('exam_results').select('*').eq('student_id', username).order('submitted_at', { ascending: false });
+                const container = document.getElementById('exam-history-stack-container');
 
-                if (examHistory.length === 0) {
-                    examHistory = [
-                        { title: 'ข้อสอบคณิตศาสตร์ ม.ปลาย ชุดที่ 1', score: 28, total_score: 30, percentage: 93.3, created_at: new Date().toISOString() },
-                        { title: 'ข้อสอบฟิสิกส์ พื้นฐาน', score: 22, total_score: 25, percentage: 88.0, created_at: new Date(Date.now() - 86400000).toISOString() },
-                        { title: 'ข้อสอบความถนัดทางวิชาชีพ (GAT/PAT)', score: 75, total_score: 100, percentage: 75.0, created_at: new Date(Date.now() - 172800000).toISOString() }
-                    ];
+                if (!historyData || historyData.length === 0) {
+                    container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">ยังไม่มีประวัติการทำข้อสอบใน exam_results</div>`;
+                    return;
                 }
 
-                currentStudentExams = examHistory;
-                renderProfileHistoryPage();
-
-            } catch (err) {
-                document.getElementById('profile-fullname').textContent = 'เกิดข้อผิดพลาดในการโหลดโปรไฟล์';
-                document.getElementById('exam-history-stack-container').innerHTML = `<div class="text-center py-8 text-rose-500 text-xs">${err.message}</div>`;
-            }
-        }
-
-        function changeProfileItemsPerPage(val) {
-            profileItemsPerPage = parseInt(val) || 5;
-            profileCurrentPage = 1;
-            renderProfileHistoryPage();
-        }
-
-        function goToProfilePage(pageNum) {
-            const totalPages = Math.max(1, Math.ceil(currentStudentExams.length / profileItemsPerPage));
-            if (pageNum < 1 || pageNum > totalPages) return;
-            profileCurrentPage = pageNum;
-            renderProfileHistoryPage();
-            window.scrollTo({ top: 200, behavior: 'smooth' });
-        }
-
-        function renderProfileHistoryPage() {
-            const container = document.getElementById('exam-history-stack-container');
-            const paginationContainer = document.getElementById('profile-pagination-buttons');
-            const infoText = document.getElementById('profile-pagination-info');
-
-            const totalItems = currentStudentExams.length;
-            const totalPages = Math.max(1, Math.ceil(totalItems / profileItemsPerPage));
-            if (profileCurrentPage > totalPages) profileCurrentPage = totalPages;
-
-            const startIndex = (profileCurrentPage - 1) * profileItemsPerPage;
-            const pageItems = currentStudentExams.slice(startIndex, startIndex + profileItemsPerPage);
-
-            infoText.textContent = `แสดงรายการที่ ${totalItems === 0 ? 0 : startIndex + 1} - ${Math.min(startIndex + profileItemsPerPage, totalItems)} จากทั้งหมด ${totalItems} ชุด (หน้า ${profileCurrentPage} / ${totalPages})`;
-
-            if (pageItems.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">ยังไม่มีประวัติการทำข้อสอบ</div>`;
-                return;
-            }
-
-            container.innerHTML = pageItems.map(item => {
-                const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-                const pct = item.percentage !== undefined ? item.percentage : Math.round((item.score / item.total_score) * 100);
-                return `
-                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300">Mock Exam</span>
-                                <span class="text-xs font-mono text-slate-400">📅 ${dateStr}</span>
+                container.innerHTML = historyData.map(item => {
+                    const dateStr = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800">${item.part || 'ตอนที่ 1'}</span>
+                                    <span class="text-xs font-mono text-slate-400">📅 ${dateStr}</span>
+                                </div>
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">รหัสชุดข้อสอบ: ${item.exam_set_id}</h4>
                             </div>
-                            <h4 class="text-sm font-bold text-slate-900 dark:text-white">${item.title || 'ชุดข้อสอบจำลอง'}</h4>
-                        </div>
-                        <div class="flex items-center gap-3 shrink-0">
                             <div class="text-right">
-                                <div class="text-sm font-extrabold text-sky-700 dark:text-cyan-400">${item.score} / ${item.total_score || 30} คะแนน</div>
-                                <div class="text-[11px] font-semibold text-emerald-600">ร้อยละ ${pct}%</div>
+                                <div class="text-sm font-extrabold text-sky-700 dark:text-cyan-400">ทำถูก ${item.correct_count} / ${item.total_questions || 10} ข้อ</div>
+                                <div class="text-[11px] font-semibold text-emerald-600">เวลา ${Math.floor((item.time || 0) / 60)} นาที</div>
                             </div>
                         </div>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
+            } catch (err) {}
 
-            let buttonsHtml = `
-                <button type="button" onclick="goToProfilePage(${profileCurrentPage - 1})" ${profileCurrentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40 cursor-pointer">
-                    ← ก่อนหน้า
-                </button>
-            `;
-
-            for (let p = 1; p <= totalPages; p++) {
-                const isActive = p === profileCurrentPage;
-                buttonsHtml += `
-                    <button type="button" onclick="goToProfilePage(${p})" class="w-8 h-8 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${isActive ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-100'}">
-                        ${p}
-                    </button>
-                `;
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                try {
+                    lucide.createIcons();
+                } catch (e) {}
             }
-
-            buttonsHtml += `
-                <button type="button" onclick="goToProfilePage(${profileCurrentPage + 1})" ${profileCurrentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-40 cursor-pointer">
-                    ถัดไป →
-                </button>
-            `;
-
-            paginationContainer.innerHTML = buttonsHtml;
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            await loadStudentProfileData();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
         });
     </script>
 </body>
