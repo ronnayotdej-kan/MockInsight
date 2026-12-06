@@ -914,8 +914,8 @@
                     const isQuestion = !isSection && !isInstruction;
                     const qType = isQuestion ? (q.question_type || 'multiple') : (isSection ? 'section' : 'instruction');
 
+                    // Handle question_tags as text matching Supabase schema
                     const rawTagsInput = q.question_tags_input || '';
-                    // Since question_tags column is of type 'text' in your Supabase table, save as a plain string
                     const tagsStringValue = rawTagsInput.trim();
 
                     const payload = {
