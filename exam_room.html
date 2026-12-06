@@ -357,7 +357,7 @@
                 totalValidQuestions++;
                 const currentAns = studentAnswers[idx] || '';
                 if (currentAns !== '') answeredCount++;
-                const opts = Array.isArray(item.options) && item.options.length > 0 ? item.options : [{key:'ก'}, {key:'ข'}, {key:'ค'}, {key:'ง'}];
+                const isFill = item.question_type === 'fill';
 
                 html += `
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
@@ -365,11 +365,25 @@
                             <span>ข้อ ${qNum}</span>
                             <span class="text-[11px] text-sky-600">${currentAns ? `ตอบ: ${currentAns}` : 'ยังไม่ตอบ'}</span>
                         </div>
+                `;
+
+                if (isFill) {
+                    html += `
+                        <div>
+                            <input type="text" value="${currentAns}" oninput="saveAnswerAndRefresh(${idx}, this.value)" 
+                                placeholder="พิมพ์คำตอบ..." class="w-full px-3 py-1.5 rounded-xl border border-sky-300 dark:border-cyan-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none">
+                        </div>
+                    `;
+                } else {
+                    const opts = Array.isArray(item.options) && item.options.length > 0 ? item.options : [{key:'ก'}, {key:'ข'}, {key:'ค'}, {key:'ง'}];
+                    html += `
                         <div class="flex flex-wrap items-center gap-1.5">
                             ${opts.map(opt => `<button type="button" onclick="saveAnswerAndRefresh(${idx}, '${opt.key}')" class="w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${currentAns === opt.key ? 'bg-sky-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200'}">${opt.key}</button>`).join('')}
                         </div>
-                    </div>
-                `;
+                    `;
+                }
+
+                html += `</div>`;
             });
 
             container.innerHTML = html;
