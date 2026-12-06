@@ -250,6 +250,45 @@
             document.documentElement.classList.toggle('dark');
         }
 
+        async function openAllStudentsModal() {
+            const modal = document.getElementById('all-students-modal');
+            const content = document.getElementById('all-students-modal-content');
+            if (!modal || !content) return;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            try {
+                const { data, error } = await supabaseClient.from('students').select('*');
+                if (error) throw error;
+                allSystemStudents = data || [];
+                renderDirectoryStudents(allSystemStudents);
+            } catch (err) {
+                const listEl = document.getElementById('directory-students-list');
+                if (listEl) {
+                    listEl.innerHTML = `<div class="text-center py-12 text-rose-500 text-xs">เกิดข้อผิดพลาดในการโหลดรายชื่อนักเรียน: ${err.message}</div>`;
+                }
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeAllStudentsModal() {
+            const modal = document.getElementById('all-students-modal');
+            const content = document.getElementById('all-students-modal-content');
+            if (modal && content) {
+                content.classList.remove('scale-100', 'opacity-100');
+                content.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }, 200);
+            }
+        }
+
         function formatRichText(rawText) {
             if (!rawText) return '';
             let html = rawText
