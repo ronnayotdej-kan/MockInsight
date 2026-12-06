@@ -120,7 +120,6 @@
                             <i data-lucide="upload" class="w-3.5 h-3.5"></i> เลือกรูปโปรไฟล์ใหม่
                         </label>
                         <input id="dev-avatar-file" type="file" accept="image/*" class="hidden" onchange="previewDevAvatar(this)">
-                        <p class="text-[11px] text-slate-400 mt-1.5 font-medium">อัปโหลดเข้า Bucket: profile_pics</p>
                     </div>
                 </div>
 
@@ -218,7 +217,7 @@
                 if (fileInput.files && fileInput.files.length > 0) {
                     const file = fileInput.files[0];
                     const fileExt = file.name.split('.').pop();
-                    const fileName = `dev_${newEmail.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.${fileExt}`;
+                    const fileName = `dev_${Date.now()}.${fileExt}`;
                     
                     const { error: uploadError } = await supabaseClient.storage.from('profile_pics').upload(fileName, file, { upsert: true });
                     if (uploadError) throw uploadError;
@@ -227,12 +226,7 @@
                     uploadedAvatarUrl = urlData.publicUrl;
                 }
 
-                const payload = { 
-                    email: newEmail, 
-                    role, 
-                    fullname, 
-                    avatar_url: uploadedAvatarUrl 
-                };
+                const payload = { email: newEmail, role, fullname, avatar_url: uploadedAvatarUrl };
                 if (password && password.trim() !== '') {
                     payload.password = password;
                 }
@@ -245,7 +239,7 @@
                 await loadDevProfile();
 
                 if (feedback) {
-                    feedback.textContent = 'อัปเดตข้อมูล Developer และรูปใน bucket profile_pics สำเร็จ!';
+                    feedback.textContent = 'อัปเดตข้อมูลสำเร็จ!';
                     feedback.className = 'p-3 rounded-2xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
                     feedback.classList.remove('hidden');
                 }
@@ -290,7 +284,7 @@
 
             const urlParams = new URLSearchParams(window.location.search);
             const action = urlParams.get('action');
-            editingExamSetId = urlParams.get('id') || localStorage.getItem('mockinsight_editing_exam_id');
+            editingExamSetId = urlParams.get('id');
 
             if (action === 'new' || !editingExamSetId || editingExamSetId === 'demo' || !supabaseClient) {
                 if (action === 'new' && supabaseClient) {
@@ -320,7 +314,6 @@
                 if (error) throw error;
                 if (data) {
                     editingExamSetId = data.id;
-                    localStorage.setItem('mockinsight_editing_exam_id', data.id);
                     await supabaseClient.from('questions').insert([{
                         exam_set_id: data.id,
                         question_type: 'multiple',
@@ -400,7 +393,7 @@
 
             editingQuestionsList = qList.map(q => {
                 const qType = q.question_type || (Array.isArray(q.options) && q.options.length > 0 ? 'multiple' : 'fill');
-                const isSecOrIns = qType === 'section' || qType === 'instruction' || q.item_type === 'section' || q.item_type === 'instruction';
+                const isSecOrIns = qType === 'section' || qType === 'instruction';
                 
                 let tagsStr = '';
                 if (Array.isArray(q.question_tags)) {
@@ -411,7 +404,7 @@
 
                 return {
                     ...q,
-                    item_type: isSecOrIns ? (q.question_type === 'section' ? 'section' : (q.question_type === 'instruction' ? 'instruction' : (q.item_type || 'section'))) : 'question',
+                    item_type: isSecOrIns ? qType : 'question',
                     question_type: isSecOrIns ? 'multiple' : qType,
                     question_description: q.question_description || '',
                     question_tags_input: tagsStr,
@@ -507,7 +500,7 @@
             const newItem = {
                 id: 'new-' + Date.now(),
                 item_type: type,
-                question_type: type === 'section' ? 'section' : 'instruction',
+                question_type: type,
                 section_title: type === 'section' ? 'ตอนใหม่' : 'ตอนที่ 1',
                 question_text: type === 'section' ? 'ตอนใหม่' : 'เนื้อหา Passage ประกอบข้อสอบ...',
                 score: 0,
@@ -679,7 +672,7 @@
                             </div>
                         </div>
 
-                        <!-- Question Tags Input Connected to Supabase question_tags -->
+                        <!-- Question Tags Input -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">🏷️ Question Tags (คั่นด้วยจุลภาค เช่น geometry, algebra):</label>
                             <input type="text" value="${q.question_tags_input || ''}" oninput="updateSubQField(${qIdx}, 'question_tags_input', this.value)" 
@@ -889,7 +882,7 @@
                 if (feedback) {
                     feedback.textContent = 'บันทึกไม่สำเร็จ: ' + err.message;
                     feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-rose-50 text-rose-700';
-                    feedback.classList.remove('hidden');
+                    feedback.classList.add('hidden');
                 }
             }
         }
@@ -941,7 +934,7 @@
                     await supabaseClient.from('questions').insert([payload]);
                 }
                 if (feedback) {
-                    feedback.textContent = 'บันทึกการแก้ไขพร้อม question_tags ลง Supabase สำเร็จ!';
+                    feedback.textContent = 'บันทึกการแก้ไขพร้อมรักษา Headers และ Passages ลง Supabase สำเร็จ!';
                     feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
                     feedback.classList.remove('hidden');
                 }
