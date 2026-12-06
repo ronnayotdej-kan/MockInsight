@@ -283,7 +283,6 @@
                     remainingSeconds = 0;
                     clearInterval(timerInterval);
                     playAudioAnnouncement('timeup');
-                    alert('หมดเวลาทำข้อสอบแล้ว!');
                     submitExamFinal();
                 }
                 if (!halfTimeTriggered && remainingSeconds === Math.floor(totalTimeSeconds / 2)) {
@@ -309,7 +308,10 @@
         function playAudioAnnouncement(type) {
             try {
                 const audio = document.getElementById(`audio-${type}`);
-                if (audio) audio.play().catch(() => {});
+                if (audio) {
+                    audio.currentTime = 0;
+                    audio.play().catch(() => {});
+                }
             } catch (e) {}
         }
 
@@ -498,13 +500,8 @@
                         part: currentPart
                     };
 
-                    const { error: insertErr } = await supabaseClient.from('exam_results').insert([resultPayload]);
-                    if (insertErr) {
-                        console.error('Insert Supabase Error:', insertErr.message);
-                    }
-                } catch (err) {
-                    console.error('บันทึกผลสอบไม่สำเร็จ:', err.message);
-                }
+                    await supabaseClient.from('exam_results').insert([resultPayload]);
+                } catch (err) {}
             }
 
             const modal = document.getElementById('completion-wizard-modal');
