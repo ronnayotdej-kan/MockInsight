@@ -498,7 +498,10 @@
                         part: currentPart
                     };
 
-                    await supabaseClient.from('exam_results').insert([resultPayload]);
+                    const { error: insertErr } = await supabaseClient.from('exam_results').insert([resultPayload]);
+                    if (insertErr) {
+                        console.error('Insert Supabase Error:', insertErr.message);
+                    }
                 } catch (err) {
                     console.error('บันทึกผลสอบไม่สำเร็จ:', err.message);
                 }
