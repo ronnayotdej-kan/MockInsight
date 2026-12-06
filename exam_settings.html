@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MockInsight - Exam Settings</title>
+    <title>MockInsight - Exam Settings & Builder</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -30,6 +30,12 @@
             background-color: #090d16;
             color: #f8fafc;
         }
+        .card-gradient {
+            background: linear-gradient(145deg, rgba(222, 253, 255, 0.6) 0%, rgba(255, 255, 255, 0.95) 100%);
+        }
+        html.dark .card-gradient {
+            background: linear-gradient(145deg, rgba(14, 34, 56, 0.7) 0%, rgba(15, 23, 42, 0.95) 100%);
+        }
         .glass-nav {
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(12px);
@@ -48,49 +54,116 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 sm:h-20">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-sky-900 flex items-center justify-center text-[#DEFDFF] shadow-md">
-                        <i data-lucide="terminal" class="w-5 h-5"></i>
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
                     </div>
                     <div>
                         <span class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                             Mock<span class="text-sky-600 dark:text-cyan-400">Insight</span>
                         </span>
-                        <span class="block text-[11px] text-sky-700 dark:text-cyan-300 font-semibold">Developer Console</span>
+                        <span class="block text-[11px] text-sky-700 dark:text-cyan-300 font-semibold">Exam Settings & Builder</span>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <button onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 border border-cyan-200 dark:border-slate-700 cursor-pointer" title="สลับโหมดสว่าง/มืด">
+                    <button onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 border border-cyan-200 dark:border-slate-700 cursor-pointer">
                         <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
                         <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
                     </button>
-                    <a href="developer_dashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 border border-rose-200 dark:border-rose-800 transition-colors cursor-pointer">
+                    <a href="developer_dashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 border border-slate-200 dark:border-slate-700">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                        <span>กลับแดชบอร์ด</span>
+                        <span>กลับ Developer Console</span>
                     </a>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Exam Editor Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-        <div class="mb-6 flex items-center justify-between">
-            <button onclick="goBackToDashboard()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 cursor-pointer">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>← กลับสู่หน้า Dashboard หลัก</span>
-            </button>
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300">
-                Exam Editor & Settings: จัดการชุดข้อสอบและคำถามเชิงลึกพร้อม Tags
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20 space-y-8">
+        
+        <!-- Exam Meta Info Card -->
+        <div class="card-gradient rounded-3xl p-6 sm:p-8 border border-cyan-200 dark:border-slate-800 shadow-xl space-y-5">
+            <div id="exam-id-display" class="text-xs font-mono text-sky-700 dark:text-cyan-400 font-bold">ID: กำลังโหลด...</div>
+            
+            <div class="space-y-1">
+                <h1 id="exam-main-title-header" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">ชื่อชุดข้อสอบ</h1>
+                <p id="exam-main-desc-header" class="text-xs text-slate-500 font-medium">คำอธิบาย</p>
+                <div id="exam-main-tags-header" class="flex flex-wrap gap-1.5 pt-1"></div>
             </div>
         </div>
 
-        <div id="exam-editor-container" class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-cyan-100 dark:border-slate-800 shadow-xl space-y-6">
-            <div class="text-center py-12 text-slate-500">กำลังโหลดข้อมูลชุดข้อสอบจาก Supabase...</div>
+        <!-- Edit Header & Tags Section -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-cyan-100 dark:border-slate-800 shadow-sm space-y-6">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="edit-3" class="w-5 h-5 text-sky-600"></i>
+                <span>แก้ไขข้อมูล Header & Tags</span>
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-6 space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">หัวข้อ (Title) *</label>
+                    <input id="exam-title-input" type="text" placeholder="ชื่อชุดข้อสอบ..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none text-slate-900 dark:text-white font-medium">
+                </div>
+                <div class="md:col-span-4 space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">ระดับชั้น</label>
+                    <select id="exam-level-select" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none text-slate-900 dark:text-white font-medium">
+                        <option value="ประถมปลาย">ประถมปลาย</option>
+                        <option value="มัธยมต้น" selected>มัธยมต้น</option>
+                        <option value="มัธยมปลาย">มัธยมปลาย</option>
+                        <option value="มหาวิทยาลัย">มหาวิทยาลัย</option>
+                        <option value="บุคคลทั่วไป">บุคคลทั่วไป</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2 space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">เวลา (นาที)</label>
+                    <input id="exam-time-input" type="number" value="90" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none text-slate-900 dark:text-white font-medium">
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">คำอธิบาย (Description)</label>
+                <textarea id="exam-desc-input" rows="2" placeholder="คำอธิบายชุดข้อสอบ..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none text-slate-900 dark:text-white font-medium"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Tags (คั่นด้วยจุลภาค เช่น #math, #mwit)</label>
+                <input id="exam-tags-string-input" type="text" placeholder="#math, #mwit" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none text-slate-900 dark:text-white font-medium">
+            </div>
+
+            <div class="pt-2">
+                <button type="button" onclick="saveExamSetData()" class="px-6 py-3 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 cursor-pointer shadow-sm">
+                    บันทึก Header & Tags
+                </button>
+            </div>
+        </div>
+
+        <!-- Question Builder Section -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-cyan-100 dark:border-slate-800 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <h3 id="total-questions-title-count" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="help-circle" class="w-5 h-5 text-sky-600"></i>
+                    <span>รายการคำถามทั้งหมด ( 0 ข้อ )</span>
+                </h3>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="addNewQuestionItem('section')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 hover:bg-indigo-100 cursor-pointer">+ เพิ่มตอน</button>
+                    <button type="button" onclick="addNewQuestionItem('instruction')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 hover:bg-amber-100 cursor-pointer">+ เพิ่มข้อความ (Passage)</button>
+                    <button type="button" onclick="addNewQuestionItem('multiple')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-sky-700 dark:text-cyan-300 bg-sky-50 dark:bg-cyan-950 border border-sky-200 hover:bg-sky-100 cursor-pointer">+ เลือกตอบ</button>
+                    <button type="button" onclick="addNewQuestionItem('fill')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">+ เติมคำตอบ</button>
+                </div>
+            </div>
+
+            <div id="questions-builder-container" class="space-y-6">
+                <div class="text-center py-12 text-xs text-slate-400">กำลังโหลดคำถาม...</div>
+            </div>
+
+            <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                <button type="button" onclick="saveExamSetData()" class="px-8 py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 shadow-lg cursor-pointer flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i> บันทึกการแก้ไขทั้งหมดลง Supabase
+                </button>
+            </div>
         </div>
     </main>
 
-    <!-- JavaScript Logic -->
     <script>
         const SUPABASE_URL = 'https://gifxmiirpuzdwxuokhbq.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_proAMO1wF1yCq0e9hf0P2g_LcoVZkb9';
@@ -101,674 +174,446 @@
             }
         } catch (e) {}
 
-        let currentDevEmail = localStorage.getItem('mockinsight_current_dev') || 'dev@mockinsight.com';
-        let editingExamSetId = null;
+        let examSetId = null;
         let editingQuestionsList = [];
-        let editingExamSetTags = [];
 
         function toggleTheme() {
             document.documentElement.classList.toggle('dark');
         }
 
-        function goBackToDashboard() {
-            window.location.href = 'developer_dashboard.html';
-        }
-
         window.addEventListener('DOMContentLoaded', async () => {
             const urlParams = new URLSearchParams(window.location.search);
-            const action = urlParams.get('action');
-            editingExamSetId = urlParams.get('id');
+            examSetId = urlParams.get('id');
 
-            if (action === 'new' || !editingExamSetId || editingExamSetId === 'demo' || !supabaseClient) {
-                if (action === 'new' && supabaseClient) {
-                    await createNewExamSetInSupabase();
-                } else {
-                    loadMockDemoExamSet();
-                }
+            if (!examSetId || !supabaseClient) {
+                loadMockBuilderData();
                 return;
             }
 
-            await loadExamEditorData(editingExamSetId);
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        });
-
-        async function createNewExamSetInSupabase() {
             try {
-                const payload = {
-                    title: 'ชุดข้อสอบใหม่ (ยังไม่ได้ตั้งชื่อ)',
-                    grade_level: 'มัธยมปลาย',
-                    time: 30,
-                    description: '',
-                    tags: ['#general'],
-                    created_by: currentDevEmail,
-                    created_at: new Date().toISOString()
-                };
-                const { data, error } = await supabaseClient.from('exam_sets').insert([payload]).select().single();
-                if (error) throw error;
-                if (data) {
-                    editingExamSetId = data.id;
-                    await supabaseClient.from('questions').insert([{
-                        exam_set_id: data.id,
-                        question_type: 'multiple',
-                        section_title: 'ตอนที่ 1: ทั่วไป',
-                        order_index: 1,
-                        question_text: 'ตัวอย่างโจทย์คำถาม',
-                        question_tags: 'general',
-                        score: 1.0,
-                        options: [{key:'ก', text:'ตัวเลือก ก'}, {key:'ข', text:'ตัวเลือก ข'}],
-                        correct_answer: 'ก',
-                        created_at: new Date().toISOString()
-                    }]);
-                    await loadExamEditorData(data.id);
-                }
-            } catch (err) {
-                alert('สร้างชุดข้อสอบใหม่ไม่สำเร็จ: ' + err.message);
-                loadMockDemoExamSet();
-            }
-        }
+                const { data: setObj, error: setError } = await supabaseClient.from('exam_sets').select('*').eq('id', examSetId).single();
+                if (setError || !setObj) throw setError;
 
-        function loadMockDemoExamSet() {
-            editingExamSetId = 'mock-demo-set-001';
-            const mockSetObj = {
-                id: 'mock-demo-set-001',
-                title: 'ข้อสอบคณิตศาสตร์ ม.ปลาย ชุดที่ 1',
-                grade_level: 'มัธยมปลาย',
-                time: 30,
-                description: 'คำอธิบายชุดข้อสอบจำลอง',
-                tags: ['#math', '#geometry']
-            };
+                document.getElementById('exam-id-display').textContent = `ID: ${setObj.id}`;
+                document.getElementById('exam-main-title-header').textContent = setObj.title;
+                document.getElementById('exam-main-desc-header').textContent = setObj.description || 'ไม่มีคำอธิบาย';
+                document.getElementById('exam-title-input').value = setObj.title || '';
+                document.getElementById('exam-desc-input').value = setObj.description || '';
+                document.getElementById('exam-level-select').value = setObj.grade_level || 'มัธยมต้น';
+                document.getElementById('exam-time-input').value = setObj.time || 90;
+                document.getElementById('exam-tags-string-input').value = Array.isArray(setObj.tags) ? setObj.tags.join(', ') : (setObj.tags || '');
 
-            const mockQList = [
-                {
-                    id: 'q-001',
-                    exam_set_id: 'mock-demo-set-001',
-                    question_type: 'multiple',
-                    question_text: 'จงหาพื้นที่ของวงกลมที่มีรัศมี 7 เซนติเมตร',
-                    question_tags: 'geometry',
-                    score: 2.5,
-                    alignment: 'text-left',
-                    options: [
-                        { key: 'ก', text: '154 ตร.ซม.', image_url: '' },
-                        { key: 'ข', text: '44 ตร.ซม.', image_url: '' },
-                        { key: 'ค', text: '88 ตร.ซม.', image_url: '' },
-                        { key: 'ง', text: '616 ตร.ซม.', image_url: '' }
-                    ],
-                    correct_answer: 'ก'
-                }
-            ];
-
-            renderExamEditorUI(mockSetObj, mockQList, true);
-        }
-
-        async function loadExamEditorData(setId) {
-            try {
-                const { data: setObj, error: setError } = await supabaseClient.from('exam_sets').select('*').eq('id', setId).single();
-                if (setError || !setObj) {
-                    loadMockDemoExamSet();
-                    return;
-                }
-
-                const { data: qList, error: qError } = await supabaseClient.from('questions').select('*').eq('exam_set_id', setId).order('order_index', { ascending: true });
+                const { data: qList, error: qError } = await supabaseClient.from('questions').select('*').eq('exam_set_id', examSetId).order('order_index', { ascending: true });
                 if (qError) throw qError;
 
-                renderExamEditorUI(setObj, qList || [], false);
+                editingQuestionsList = qList || [];
+                renderSubQuestionsUI();
             } catch (err) {
-                alert('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
-                loadMockDemoExamSet();
+                loadMockBuilderData();
             }
-        }
+        });
 
-        function renderExamEditorUI(setObj, qList, isDemoMode = false) {
-            const container = document.getElementById('exam-editor-container');
-            if (!container) return;
-            
-            editingExamSetTags = Array.isArray(setObj.tags) ? [...setObj.tags] : [];
+        function loadMockBuilderData() {
+            examSetId = 'mock-set-001';
+            document.getElementById('exam-id-display').textContent = `ID: ${examSetId}`;
+            document.getElementById('exam-main-title-header').textContent = 'ข้อสอบคณิตศาสตร์ Mock';
+            document.getElementById('exam-main-desc-header').textContent = 'คำอธิบายจำลอง';
+            document.getElementById('exam-title-input').value = 'ข้อสอบคณิตศาสตร์ Mock';
+            document.getElementById('exam-level-select').value = 'มัธยมต้น';
+            document.getElementById('exam-time-input').value = '90';
 
-            editingQuestionsList = qList.map(q => {
-                const qType = q.question_type || (Array.isArray(q.options) && q.options.length > 0 ? 'multiple' : 'fill');
-                const isSecOrIns = qType === 'section' || qType === 'instruction';
-                
-                let tagsStr = '';
-                if (typeof q.question_tags === 'string') {
-                    tagsStr = q.question_tags;
-                } else if (Array.isArray(q.question_tags)) {
-                    tagsStr = q.question_tags.join(', ');
+            editingQuestionsList = [
+                { question_type: 'section', section_title: 'ตอนที่ 1: คณิตศาสตร์', question_text: 'ตอนที่ 1: คณิตศาสตร์' },
+                {
+                    id: 'q-mock-1',
+                    question_type: 'multiple',
+                    question_text: 'จงหาค่าของ $\\sqrt{3}$',
+                    score: 2.5,
+                    alignment: 'text-left',
+                    options: [{key:'ก', text:'1.73'}, {key:'ข', text:'1.41'}],
+                    correct_answer: 'ก',
+                    question_tags: ['math']
                 }
+            ];
+            renderSubQuestionsUI();
+        }
 
-                return {
-                    ...q,
-                    item_type: isSecOrIns ? qType : 'question',
-                    question_type: isSecOrIns ? 'multiple' : qType,
-                    question_tags_input: tagsStr,
-                    section_title: q.section_title || 'ตอนที่ 1',
-                    score: q.score !== undefined ? q.score : 1.0,
-                    options: Array.isArray(q.options) ? q.options : [{key:'ก', text:''}, {key:'ข', text:''}]
-                };
+        function renderSubQuestionsUI() {
+            const container = document.getElementById('questions-builder-container');
+            if (!container) return;
+
+            let validQCount = 0;
+            editingQuestionsList.forEach(q => {
+                if (q.question_type !== 'section' && q.question_type !== 'instruction') validQCount++;
             });
+            document.getElementById('total-questions-title-count').innerHTML = `<i data-lucide="help-circle" class="w-5 h-5 text-sky-600"></i><span>รายการคำถามทั้งหมด ( ${validQCount} ข้อ )</span>`;
 
-            const tagsString = editingExamSetTags.join(', ');
-
-            container.innerHTML = `
-                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
-                    <div>
-                        <span class="text-xs font-bold text-sky-600 dark:text-cyan-400">ID: ${setObj.id}</span>
-                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1" id="display-set-title">${setObj.title}</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="display-set-desc">${setObj.description || 'ไม่มีคำอธิบาย'}</p>
-                        <div class="flex flex-wrap items-center gap-1.5 mt-2.5" id="display-set-tags-container">
-                            ${editingExamSetTags.map(t => `<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-100 dark:bg-cyan-950 text-sky-800 dark:text-cyan-300 border border-sky-200">${t}</span>`).join('')}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- แก้ไขข้อมูล Header & Tags -->
-                <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <i data-lucide="edit-3" class="w-4 h-4 text-sky-600"></i> แก้ไขข้อมูล Header & Tags
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">หัวข้อ (Title)</label>
-                            <input id="sub-exam-title" type="text" value="${setObj.title || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">ระดับชั้น</label>
-                            <select id="sub-exam-level" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
-                                <option value="ประถมปลาย" ${setObj.grade_level === 'ประถมปลาย' ? 'selected' : ''}>ประถมปลาย</option>
-                                <option value="มัธยมต้น" ${setObj.grade_level === 'มัธยมต้น' ? 'selected' : ''}>มัธยมต้น</option>
-                                <option value="มัธยมปลาย" ${setObj.grade_level === 'มัธยมปลาย' ? 'selected' : ''}>มัธยมปลาย</option>
-                                <option value="มหาวิทยาลัย" ${setObj.grade_level === 'มหาวิทยาลัย' ? 'selected' : ''}>มหาวิทยาลัย</option>
-                                <option value="บุคคลทั่วไป" ${setObj.grade_level === 'บุคคลทั่วไป' ? 'selected' : ''}>บุคคลทั่วไป</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">เวลา (นาที)</label>
-                            <input id="sub-exam-time" type="number" value="${setObj.time || 30}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">คำอธิบาย</label>
-                        <textarea id="sub-exam-desc" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">${setObj.description || ''}</textarea>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">Tags</label>
-                        <input id="sub-exam-tags-input" type="text" value="${tagsString}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none">
-                    </div>
-                    <button type="button" onclick="saveSubExamHeader()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 cursor-pointer">
-                        บันทึก Header & Tags
-                    </button>
-                </div>
-
-                <!-- รายการคำถามพร้อมฟังก์ชัน question_tags -->
-                <div class="space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <i data-lucide="help-circle" class="w-4 h-4 text-sky-600"></i> รายการคำถามทั้งหมด (<span id="sub-q-count">${editingQuestionsList.filter(q => q.item_type !== 'section' && q.item_type !== 'instruction').length}</span> ข้อ)
-                        </h3>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="addSubSpecialItem('section')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 cursor-pointer">+ เพิ่มตอน</button>
-                            <button type="button" onclick="addSubSpecialItem('instruction')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 cursor-pointer">+ เพิ่มข้อความ</button>
-                            <button type="button" onclick="addSubQuestionItem('multiple')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white hover:bg-sky-700 cursor-pointer">+ เลือกตอบ</button>
-                            <button type="button" onclick="addSubQuestionItem('fill')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">+ เติมคำตอบ</button>
-                        </div>
-                    </div>
-
-                    <div class="space-y-6" id="sub-questions-container">
-                        ${renderSubQuestionsListHtml()}
-                    </div>
-                </div>
-
-                <div id="sub-feedback" class="hidden p-3 rounded-xl text-xs font-medium text-center"></div>
-
-                <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-                    <button type="button" onclick="saveAllSubChanges()" class="px-7 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-600 to-sky-600 hover:from-emerald-700 cursor-pointer shadow-lg">
-                        บันทึกการแก้ไขทั้งหมดลง Supabase
-                    </button>
-                </div>
-            `;
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function addSubSpecialItem(type) {
-            const newItem = {
-                id: 'new-' + Date.now(),
-                item_type: type,
-                question_type: type,
-                section_title: type === 'section' ? 'ตอนใหม่' : 'ตอนที่ 1',
-                question_text: type === 'section' ? 'ตอนใหม่' : 'เนื้อหา Passage ประกอบข้อสอบ...',
-                score: 0,
-                options: []
-            };
-            editingQuestionsList.push(newItem);
-            refreshSubQuestionsUI();
-        }
-
-        function addSubQuestionItem(qType) {
-            let currentSec = 'ตอนที่ 1';
-            if (editingQuestionsList.length > 0) {
-                const lastQ = editingQuestionsList[editingQuestionsList.length - 1];
-                currentSec = lastQ.section_title || 'ตอนที่ 1';
-            }
-            const newItem = {
-                id: 'new-q-' + Date.now(),
-                item_type: 'question',
-                question_type: qType,
-                section_title: currentSec,
-                question_text: 'โจทย์คำถามใหม่',
-                question_tags_input: 'geometry',
-                score: 1.0,
-                alignment: 'text-left',
-                options: qType === 'multiple' ? [
-                    {key:'ก', text:'ตัวเลือก ก', image_url:''},
-                    {key:'ข', text:'ตัวเลือก ข', image_url:''},
-                    {key:'ค', text:'ตัวเลือก ค', image_url:''},
-                    {key:'ง', text:'ตัวเลือก ง', image_url:''}
-                ] : [],
-                correct_answer: qType === 'multiple' ? 'ก' : ''
-            };
-            editingQuestionsList.push(newItem);
-            refreshSubQuestionsUI();
-        }
-
-        function deleteSubQuestion(qId, qIdx) {
-            if (editingQuestionsList.length <= 1) {
-                alert('ต้องมีข้อสอบหรือหัวข้ออย่างน้อย 1 รายการ');
+            if (editingQuestionsList.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">ยังไม่มีคำถามในชุดนี้</div>`;
                 return;
             }
-            editingQuestionsList.splice(qIdx, 1);
-            refreshSubQuestionsUI();
-        }
 
-        function moveSubItem(qIdx, direction) {
-            const targetIdx = qIdx + direction;
-            if (targetIdx < 0 || targetIdx >= editingQuestionsList.length) return;
-            const temp = editingQuestionsList[qIdx];
-            editingQuestionsList[qIdx] = editingQuestionsList[targetIdx];
-            editingQuestionsList[targetIdx] = temp;
-            refreshSubQuestionsUI();
-        }
+            let qNum = 0;
+            container.innerHTML = editingQuestionsList.map((q, qIdx) => {
+                const qType = q.question_type || 'multiple';
+                const isSec = qType === 'section';
+                const isIns = qType === 'instruction';
+                if (!isSec && !isIns) qNum++;
 
-        function addSubOption(qIdx) {
-            if (!Array.isArray(editingQuestionsList[qIdx].options)) {
-                editingQuestionsList[qIdx].options = [];
-            }
-            const opts = editingQuestionsList[qIdx].options;
-            const keys = ['ก', 'ข', 'ค', 'ง', 'จ', 'ฉ', 'ช', 'ซ'];
-            const nextKey = keys[opts.length] || String(opts.length + 1);
-            opts.push({ key: nextKey, text: '', image_url: '' });
-            refreshSubQuestionsUI();
-        }
-
-        function changeSubQuestionType(qIdx, newType) {
-            editingQuestionsList[qIdx].question_type = newType;
-            if (newType === 'multiple' && (!Array.isArray(editingQuestionsList[qIdx].options) || editingQuestionsList[qIdx].options.length === 0)) {
-                editingQuestionsList[qIdx].options = [
-                    {key:'ก', text:'ตัวเลือก ก'},
-                    {key:'ข', text:'ตัวเลือก ข'},
-                    {key:'ค', text:'ตัวเลือก ค'},
-                    {key:'ง', text:'ตัวเลือก ง'}
-                ];
-                editingQuestionsList[qIdx].correct_answer = 'ก';
-            } else if (newType === 'fill') {
-                editingQuestionsList[qIdx].options = [];
-                editingQuestionsList[qIdx].correct_answer = '';
-            }
-            refreshSubQuestionsUI();
-        }
-
-        function updateSubQField(qIdx, field, val) {
-            editingQuestionsList[qIdx][field] = val;
-        }
-
-        function updateSubQScore(qIdx, val) {
-            editingQuestionsList[qIdx].score = parseFloat(val) || 0;
-        }
-
-        function renderSubQuestionsListHtml() {
-            let qNumber = 0;
-            let currentSecBadge = 'ตอนที่ 1';
-
-            return editingQuestionsList.map((q, qIdx) => {
-                const isSection = q.item_type === 'section';
-                const isInstruction = q.item_type === 'instruction';
-                
-                if (isSection) {
-                    currentSecBadge = q.question_text?.trim() || 'ตอนใหม่';
-                    q.section_title = currentSecBadge;
-                } else if (!isInstruction) {
-                    q.section_title = currentSecBadge;
-                }
-
-                const moveButtonsHtml = `
-                    <div class="flex items-center gap-1">
-                        <button type="button" onclick="moveSubItem(${qIdx}, -1)" ${qIdx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 text-xs font-bold disabled:opacity-30 cursor-pointer" title="เลื่อนขึ้น">⬆️</button>
-                        <button type="button" onclick="moveSubItem(${qIdx}, 1)" ${qIdx === editingQuestionsList.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 text-xs font-bold disabled:opacity-30 cursor-pointer" title="เลื่อนลง">⬇️</button>
-                    </div>
-                `;
-
-                if (isSection) {
+                if (isSec) {
                     return `
-                        <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border-2 border-indigo-200 dark:border-indigo-800 space-y-3" id="sub-q-card-${qIdx}">
+                        <div class="p-5 rounded-3xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white">หัวข้อตอน (Section Header)</span>
-                                    ${moveButtonsHtml}
+                                    <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-indigo-600 text-white">หัวข้อตอน (Section Header)</span>
+                                    <button type="button" onclick="moveQuestionItem(${qIdx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 flex items-center justify-center text-indigo-700 cursor-pointer">↑</button>
+                                    <button type="button" onclick="moveQuestionItem(${qIdx}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 flex items-center justify-center text-indigo-700 cursor-pointer">↓</button>
                                 </div>
-                                <button type="button" onclick="deleteSubQuestion('${q.id || ''}', ${qIdx})" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">ลบตอนนี้</button>
+                                <button type="button" onclick="removeQuestionItem(${qIdx})" class="text-xs font-bold text-rose-600 hover:text-rose-700 cursor-pointer">ลบตอนนี้</button>
                             </div>
-                            <input type="text" value="${q.question_text || ''}" oninput="updateSubQField(${qIdx}, 'question_text', this.value)" 
-                                class="w-full px-4 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-slate-900 text-sm font-bold text-indigo-950 dark:text-indigo-200 outline-none">
+                            <input type="text" value="${q.section_title || q.question_text || ''}" oninput="updateSubQField(${qIdx}, 'section_title', this.value); updateSubQField(${qIdx}, 'question_text', this.value);" placeholder="ชื่อตอน..." class="w-full px-4 py-3 rounded-2xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none text-slate-900 dark:text-white">
                         </div>
                     `;
                 }
 
-                if (isInstruction) {
+                if (isIns) {
                     return `
-                        <div class="p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-3" id="sub-q-card-${qIdx}">
-                            <div class="flex items-center justify-between pb-2 border-b border-amber-200/70 dark:border-amber-800">
+                        <div class="p-5 rounded-3xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-4">
+                            <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-500 text-white">ข้อความ / Passage (${currentSecBadge})</span>
-                                    ${moveButtonsHtml}
+                                    <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-600 text-white">ข้อความชี้แจง / Passage</span>
+                                    <button type="button" onclick="moveQuestionItem(${qIdx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 flex items-center justify-center text-amber-800 cursor-pointer">↑</button>
+                                    <button type="button" onclick="moveQuestionItem(${qIdx}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 flex items-center justify-center text-amber-800 cursor-pointer">↓</button>
                                 </div>
-                                <button type="button" onclick="deleteSubQuestion('${q.id || ''}', ${qIdx})" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">ลบข้อความนี้</button>
+                                <button type="button" onclick="removeQuestionItem(${qIdx})" class="text-xs font-bold text-rose-600 hover:text-rose-700 cursor-pointer">ลบข้อความนี้</button>
                             </div>
-                            <textarea id="sub-q-text-${qIdx}" oninput="updateSubQField(${qIdx}, 'question_text', this.value)" rows="3" 
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 text-sm outline-none">${q.question_text || ''}</textarea>
+                            <textarea rows="3" oninput="updateSubQField(${qIdx}, 'question_text', this.value)" placeholder="พิมพ์ข้อความ Passage..." class="w-full px-4 py-3 rounded-2xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs font-medium outline-none text-slate-900 dark:text-white">${q.question_text || ''}</textarea>
+                            
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                                <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">🖼️ รูปภาพประกอบ Passage (Bucket: exam-assets)</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="file" accept="image/*" id="passage-img-${qIdx}" class="hidden" onchange="uploadPassageAsset(${qIdx}, this)">
+                                    <label for="passage-img-${qIdx}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white cursor-pointer hover:bg-amber-700">เลือกจากคอม</label>
+                                    <input type="text" id="passage-img-input-${qIdx}" value="${q.question_image_url || ''}" oninput="updateSubQField(${qIdx}, 'question_image_url', this.value)" placeholder="URL รูปภาพ Passage..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none bg-slate-50 dark:bg-slate-950">
+                                </div>
+                            </div>
                         </div>
                     `;
                 }
 
-                qNumber++;
-                const hasOptions = Array.isArray(q.options) && q.options.length > 0;
-                const qType = q.question_type || (hasOptions ? 'multiple' : 'fill');
-                const opts = hasOptions ? q.options : [ {key:'ก', text:'', image_url:''}, {key:'ข', text:'', image_url:''}, {key:'ค', text:'', image_url:''}, {key:'ง', text:'', image_url:''} ];
-                const currentAlignment = q.alignment || 'text-left';
+                const opts = Array.isArray(q.options) ? q.options : [{key:'ก', text:''}, {key:'ข', text:''}, {key:'ค', text:''}, {key:'ง', text:''}];
+                const qIdDisplay = q.id || 'q_uuid_placeholder';
+                const align = q.alignment || 'text-left';
+
+                let answerSelectorHtml = '';
+                if (qType === 'multiple') {
+                    answerSelectorHtml = `
+                        <select onchange="updateSubQField(${qIdx}, 'correct_answer', this.value)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none text-emerald-600">
+                            <option value="" disabled ${!q.correct_answer ? 'selected' : ''}>-- เลือกเฉลยที่ถูกต้อง --</option>
+                            ${opts.map(opt => `<option value="${opt.key}" ${q.correct_answer === opt.key ? 'selected' : ''}>เฉลย: ข้อ ${opt.key}</option>`).join('')}
+                        </select>
+                    `;
+                } else {
+                    answerSelectorHtml = `
+                        <input type="text" value="${q.correct_answer || ''}" oninput="updateSubQField(${qIdx}, 'correct_answer', this.value)" placeholder="พิมพ์คำตอบที่ถูกต้อง..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none text-emerald-600">
+                    `;
+                }
+
+                let optionsSectionHtml = '';
+                if (qType === 'multiple') {
+                    optionsSectionHtml = `
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">ตัวเลือก (Options & Choice Images)</label>
+                                <button type="button" onclick="addSubOption(${qIdx})" class="text-xs font-bold text-sky-600 hover:underline cursor-pointer">+ เพิ่มชอยส์</button>
+                            </div>
+                            <div class="space-y-3">
+                                ${opts.map((opt, oIdx) => `
+                                    <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center shrink-0">${opt.key}</span>
+                                            <input type="text" value="${opt.text || ''}" oninput="updateSubOptText(${qIdx}, ${oIdx}, this.value)" placeholder="ข้อความตัวเลือก ${opt.key}" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-medium outline-none text-slate-900 dark:text-white">
+                                            <button type="button" onclick="removeSubOption(${qIdx}, ${oIdx})" class="text-xs font-bold text-rose-500 hover:text-rose-700 px-2 cursor-pointer">ลบ</button>
+                                        </div>
+                                        <div class="flex items-center gap-2 pl-10">
+                                            <input type="file" accept="image/*" id="opt-img-${qIdx}-${oIdx}" class="hidden" onchange="uploadOptionImage(${qIdx}, ${oIdx}, this)">
+                                            <label for="opt-img-${qIdx}-${oIdx}" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-sky-50 dark:bg-cyan-950 text-sky-700 border border-sky-200 cursor-pointer">🖼️ อัปโหลดรูปชอยส์</label>
+                                            <input type="text" id="opt-img-input-${qIdx}-${oIdx}" value="${opt.image_url || ''}" oninput="updateSubOptImage(${qIdx}, ${oIdx}, this.value)" placeholder="ลิงก์รูปภาพตัวเลือก (Image URL)..." class="flex-1 px-3 py-1 rounded-lg border border-slate-200 text-[11px] outline-none bg-slate-50 dark:bg-slate-950">
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
 
                 return `
-                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4 shadow-xs" id="sub-q-card-${qIdx}">
-                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-                            <div class="flex items-center gap-2.5">
-                                <span class="text-sm font-bold text-sky-700 dark:text-cyan-400">ข้อที่ ${qNumber} [สังกัด: ${q.section_title || currentSecBadge}]</span>
-                                ${moveButtonsHtml}
-                                <select onchange="changeSubQuestionType(${qIdx}, this.value)" class="px-3 py-1 rounded-xl text-xs font-bold border border-sky-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 outline-none cursor-pointer">
-                                    <option value="multiple" ${qType === 'multiple' ? 'selected' : ''}>เลือกตอบ (Multiple)</option>
-                                    <option value="fill" ${qType === 'fill' ? 'selected' : ''}>เติมคำตอบ (Fill)</option>
+                    <div class="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-extrabold text-slate-900 dark:text-white">ข้อที่ ${qNum} (ID: ${qIdDisplay})</span>
+                                <button type="button" onclick="moveQuestionItem(${qIdx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer" title="เลื่อนขึ้น">↑</button>
+                                <button type="button" onclick="moveQuestionItem(${qIdx}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer" title="เลื่อนลง">↓</button>
+                                <select onchange="updateSubQField(${qIdx}, 'question_type', this.value); renderSubQuestionsUI();" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none text-sky-600">
+                                    <option value="multiple" ${qType==='multiple'?'selected':''}>เลือกตอบ (Multiple)</option>
+                                    <option value="fill" ${qType==='fill'?'selected':''}>เติมคำตอบ (Fill)</option>
                                 </select>
                             </div>
                             <div class="flex items-center gap-3">
-                                <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-3 py-1 rounded-xl border border-sky-200 dark:border-slate-700 shadow-2xs">
-                                    <span class="text-xs font-bold text-slate-500">คะแนน:</span>
-                                    <input type="number" step="any" min="0" value="${q.score !== undefined ? q.score : 1.0}" oninput="updateSubQScore(${qIdx}, this.value)" class="w-16 text-xs font-bold text-sky-600 bg-transparent outline-none">
-                                </div>
-                                <button type="button" onclick="deleteSubQuestion('${q.id || ''}', ${qIdx})" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">ลบข้อนี้</button>
+                                <span class="text-xs font-semibold text-slate-500">คะแนน:</span>
+                                <input type="number" step="0.5" value="${q.score || 2.5}" oninput="updateSubQField(${qIdx}, 'score', this.value)" class="w-20 px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-center bg-white dark:bg-slate-900 outline-none">
+                                <button type="button" onclick="removeQuestionItem(${qIdx})" class="text-xs font-bold text-rose-600 hover:text-rose-700 cursor-pointer">ลบข้อนี้</button>
                             </div>
-                        </div>
-
-                        <!-- Question Tags Input -->
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">🏷️ Question Tags (คั่นด้วยจุลภาค เช่น geometry, algebra):</label>
-                            <input type="text" value="${q.question_tags_input || ''}" oninput="updateSubQField(${qIdx}, 'question_tags_input', this.value)" 
-                                placeholder="geometry, algebra, mechanics..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-200 outline-none">
                         </div>
 
                         <!-- Rich Text Toolbar & Alignment -->
-                        <div class="space-y-2">
-                            <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                                <div class="flex items-center gap-1">
-                                    <button type="button" onclick="insertQFormatTag(${qIdx}, '**', '**')" class="px-2.5 py-1 rounded text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-sky-50" title="ตัวหนา"><b>B</b></button>
-                                    <button type="button" onclick="insertQFormatTag(${qIdx}, '*', '*')" class="px-2.5 py-1 rounded text-xs italic bg-slate-100 dark:bg-slate-800 hover:bg-sky-50" title="ตัวเอียง"><i>I</i></button>
-                                    <button type="button" onclick="insertQFormatTag(${qIdx}, '__', '__')" class="px-2.5 py-1 rounded text-xs underline bg-slate-100 dark:bg-slate-800 hover:bg-sky-50" title="ขีดเส้นใต้"><u>U</u></button>
-                                    <button type="button" onclick="insertQFormatTag(${qIdx}, '~~', '~~')" class="px-2.5 py-1 rounded text-xs line-through bg-slate-100 dark:bg-slate-800 hover:bg-sky-50" title="ขีดฆ่า"><s>S</s></button>
-                                    <button type="button" onclick="insertQFormatTag(${qIdx}, '$', '$')" class="px-2.5 py-1 rounded text-xs font-mono bg-sky-50 text-sky-600 hover:bg-sky-100" title="LaTeX สมการ">fx</button>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <span class="text-[11px] font-semibold text-slate-400 mr-1">จัดตำแหน่ง:</span>
-                                    <button type="button" onclick="setQAlignment(${qIdx}, 'text-left')" class="px-2.5 py-1 rounded text-xs font-bold ${currentAlignment === 'text-left' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">ซ้าย</button>
-                                    <button type="button" onclick="setQAlignment(${qIdx}, 'text-center')" class="px-2.5 py-1 rounded text-xs font-bold ${currentAlignment === 'text-center' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">กลาง</button>
-                                    <button type="button" onclick="setQAlignment(${qIdx}, 'text-right')" class="px-2.5 py-1 rounded text-xs font-bold ${currentAlignment === 'text-right' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">ขวา</button>
-                                </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" onclick="insertRichTextFormat(${qIdx}, '**', '**')" class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer">B</button>
+                                <button type="button" onclick="insertRichTextFormat(${qIdx}, '*', '*')" class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs italic hover:bg-slate-100 cursor-pointer">I</button>
+                                <button type="button" onclick="insertRichTextFormat(${qIdx}, '__', '__')" class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs underline hover:bg-slate-100 cursor-pointer">U</button>
+                                <button type="button" onclick="insertRichTextFormat(${qIdx}, '~~', '~~')" class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs line-through hover:bg-slate-100 cursor-pointer">S</button>
+                                <button type="button" onclick="insertRichTextFormat(${qIdx}, '$', '$')" class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-sky-600 hover:bg-slate-100 cursor-pointer">fx</button>
                             </div>
-
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">โจทย์คำถาม *</label>
-                            <textarea id="sub-q-text-${qIdx}" oninput="updateSubQField(${qIdx}, 'question_text', this.value)" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm outline-none ${currentAlignment}">${q.question_text || ''}</textarea>
+                            <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                                <span>จัดตำแหน่ง:</span>
+                                <button type="button" onclick="updateSubQField(${qIdx}, 'alignment', 'text-left'); renderSubQuestionsUI();" class="px-3 py-1 rounded-lg font-bold cursor-pointer ${align==='text-left'?'bg-sky-600 text-white':'bg-slate-100 dark:bg-slate-800'}">← ซ้าย</button>
+                                <button type="button" onclick="updateSubQField(${qIdx}, 'alignment', 'text-center'); renderSubQuestionsUI();" class="px-3 py-1 rounded-lg font-bold cursor-pointer ${align==='text-center'?'bg-sky-600 text-white':'bg-slate-100 dark:bg-slate-800'}">กลาง</button>
+                                <button type="button" onclick="updateSubQField(${qIdx}, 'alignment', 'text-right'); renderSubQuestionsUI();" class="px-3 py-1 rounded-lg font-bold cursor-pointer ${align==='text-right'?'bg-sky-600 text-white':'bg-slate-100 dark:bg-slate-800'}">ขวา →</button>
+                            </div>
                         </div>
 
-                        <!-- Question Image & Audio Upload -->
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">โจทย์คำถาม *</label>
+                            <textarea id="q-textarea-${qIdx}" rows="3" oninput="updateSubQField(${qIdx}, 'question_text', this.value)" placeholder="พิมพ์โจทย์คำถาม..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium outline-none text-slate-900 dark:text-white ${align}">${q.question_text || ''}</textarea>
+                        </div>
+
+                        <!-- Image & Audio Upload -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
                                 <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">🖼️ รูปภาพโจทย์ (Bucket: exam-assets)</label>
                                 <div class="flex items-center gap-2">
                                     <input type="file" accept="image/*" id="q-img-${qIdx}" class="hidden" onchange="uploadQuestionAsset(${qIdx}, 'image', this)">
-                                    <label for="q-img-${qIdx}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer hover:bg-sky-700">เลือกจากคอม</label>
-                                    <input type="text" value="${q.question_image_url || ''}" oninput="updateSubQField(${qIdx}, 'question_image_url', this.value)" placeholder="URL..." class="flex-1 px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs outline-none bg-slate-50 dark:bg-slate-950">
+                                    <label for="q-img-${qIdx}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white cursor-pointer hover:bg-sky-700">เลือกจากคอม</label>
+                                    <input type="text" id="q-img-input-${qIdx}" value="${q.question_image_url || ''}" oninput="updateSubQField(${qIdx}, 'question_image_url', this.value)" placeholder="URL..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none bg-slate-50 dark:bg-slate-950">
                                 </div>
                             </div>
-                            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
                                 <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">🔊 เสียงโจทย์ (Bucket: exam-assets)</label>
                                 <div class="flex items-center gap-2">
                                     <input type="file" accept="audio/*" id="q-aud-${qIdx}" class="hidden" onchange="uploadQuestionAsset(${qIdx}, 'audio', this)">
-                                    <label for="q-aud-${qIdx}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white cursor-pointer hover:bg-amber-600">เลือกจากคอม</label>
-                                    <input type="text" value="${q.audio_file_name || ''}" oninput="updateSubQField(${qIdx}, 'audio_file_name', this.value)" placeholder="URL..." class="flex-1 px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs outline-none bg-slate-50 dark:bg-slate-950">
+                                    <label for="q-aud-${qIdx}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white cursor-pointer hover:bg-amber-600">เลือกจากคอม</label>
+                                    <input type="text" id="q-aud-input-${qIdx}" value="${q.audio_file_name || ''}" oninput="updateSubQField(${qIdx}, 'audio_file_name', this.value)" placeholder="URL..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none bg-slate-50 dark:bg-slate-950">
                                 </div>
                             </div>
                         </div>
 
-                        ${qType === 'multiple' ? `
+                        ${optionsSectionHtml}
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                             <div>
-                                <div class="flex items-center justify-between mb-2">
-                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">ตัวเลือก (Options & Choice Images)</label>
-                                    <button type="button" onclick="addSubOption(${qIdx})" class="text-xs font-bold text-sky-600 hover:underline cursor-pointer">+ เพิ่มชอยส์</button>
-                                </div>
-                                <div class="space-y-3">
-                                    ${opts.map((opt, oIdx) => `
-                                        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-                                            <div class="flex items-center gap-2">
-                                                <span class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center shrink-0">${opt.key}</span>
-                                                <input type="text" value="${opt.text || ''}" oninput="updateSubOptText(${qIdx}, ${oIdx}, this.value)" placeholder="ข้อความตัวเลือก ${opt.key}" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs outline-none">
-                                                <button type="button" onclick="removeSubOption(${qIdx}, ${oIdx})" class="text-rose-500 text-xs px-2 cursor-pointer">ลบ</button>
-                                            </div>
-                                            <div class="flex items-center gap-2 pl-9">
-                                                <input type="file" accept="image/*" id="opt-img-${qIdx}-${oIdx}" class="hidden" onchange="uploadOptionImage(${qIdx}, ${oIdx}, this)">
-                                                <label for="opt-img-${qIdx}-${oIdx}" class="px-2.5 py-1 rounded text-[11px] font-bold bg-sky-50 dark:bg-cyan-950 text-sky-700 border border-sky-200 cursor-pointer">🖼️ อัปโหลดรูปชอยส์</label>
-                                                <input type="text" value="${opt.image_url || ''}" oninput="updateSubOptImage(${qIdx}, ${oIdx}, this.value)" placeholder="ลิงก์รูปภาพตัวเลือก (Image URL)..." class="flex-1 px-3 py-1 rounded border border-slate-200 dark:border-slate-700 text-[11px] outline-none bg-slate-50 dark:bg-slate-950">
-                                            </div>
-                                        </div>
-                                    `).join('')}
-                                </div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">เฉลยคำตอบที่ถูกต้อง *</label>
+                                ${answerSelectorHtml}
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">เฉลยคำตอบที่ถูกต้อง *</label>
-                                <select onchange="updateSubQField(${qIdx}, 'correct_answer', this.value)" class="w-full sm:w-48 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-emerald-600 outline-none">
-                                    ${opts.map(opt => `<option value="${opt.key}" ${q.correct_answer === opt.key ? 'selected' : ''}>เฉลย: ข้อ ${opt.key}</option>`).join('')}
-                                </select>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">แท็กประจำข้อ (Tags)</label>
+                                <input type="text" value="${Array.isArray(q.question_tags) ? q.question_tags.join(', ') : (q.question_tags || '')}" oninput="updateSubQField(${qIdx}, 'question_tags', this.value)" placeholder="math, algebra" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none text-slate-900 dark:text-white">
                             </div>
-                        ` : `
-                            <div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1.5">
-                                <label class="block text-xs font-bold text-emerald-800 dark:text-emerald-300">เฉลยคำตอบแบบเติมคำ (Correct Text Answer) *</label>
-                                <input type="text" value="${q.correct_answer || ''}" oninput="updateSubQField(${qIdx}, 'correct_answer', this.value)" 
-                                    placeholder="พิมพ์คำตอบที่ถูกต้อง..." class="w-full px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-xs font-semibold text-emerald-700 outline-none">
-                            </div>
-                        `}
+                        </div>
                     </div>
                 `;
             }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function insertQFormatTag(qIdx, openTag, closeTag) {
-            const textarea = document.getElementById(`sub-q-text-${qIdx}`);
+        async function uploadPassageAsset(qIdx, fileInput) {
+            if (!fileInput.files || fileInput.files.length === 0 || !supabaseClient) return;
+            const file = fileInput.files[0];
+            try {
+                const ext = file.name.split('.').pop();
+                const fileName = `passage_img_${Date.now()}.${ext}`;
+                await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
+                const { data: urlData } = supabaseClient.storage.from('exam-assets').getPublicUrl(fileName);
+                const publicUrl = urlData.publicUrl;
+
+                editingQuestionsList[qIdx].question_image_url = publicUrl;
+                document.getElementById(`passage-img-input-${qIdx}`).value = publicUrl;
+            } catch (err) {
+                alert('อัปโหลดรูปภาพ Passage ไม่สำเร็จ: ' + err.message);
+            }
+        }
+
+        function addNewQuestionItem(type) {
+            if (type === 'section') {
+                editingQuestionsList.push({ question_type: 'section', section_title: 'ตอนใหม่', question_text: 'ตอนใหม่' });
+            } else if (type === 'instruction') {
+                editingQuestionsList.push({ question_type: 'instruction', question_text: 'ข้อความ / Passage...' });
+            } else if (type === 'fill') {
+                editingQuestionsList.push({ question_type: 'fill', question_text: '', score: 1.0, alignment: 'text-left', correct_answer: '', question_tags: [] });
+            } else {
+                editingQuestionsList.push({
+                    id: 'q_' + Math.random().toString(36).substring(2, 15),
+                    question_type: 'multiple',
+                    question_text: '',
+                    score: 2.5,
+                    alignment: 'text-left',
+                    options: [{key:'ก', text:''}, {key:'ข', text:''}, {key:'ค', text:''}, {key:'ง', text:''}],
+                    correct_answer: 'ก',
+                    question_tags: []
+                });
+            }
+            renderSubQuestionsUI();
+        }
+
+        function removeQuestionItem(idx) {
+            editingQuestionsList.splice(idx, 1);
+            renderSubQuestionsUI();
+        }
+
+        function moveQuestionItem(idx, direction) {
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= editingQuestionsList.length) return;
+            const temp = editingQuestionsList[idx];
+            editingQuestionsList[idx] = editingQuestionsList[targetIdx];
+            editingQuestionsList[targetIdx] = temp;
+            renderSubQuestionsUI();
+        }
+
+        function updateSubQField(idx, field, val) {
+            editingQuestionsList[idx][field] = val;
+        }
+
+        function updateSubOptText(qIdx, oIdx, val) {
+            if (editingQuestionsList[qIdx].options && editingQuestionsList[qIdx].options[oIdx]) {
+                editingQuestionsList[qIdx].options[oIdx].text = val;
+            }
+        }
+
+        function updateSubOptImage(qIdx, oIdx, val) {
+            if (editingQuestionsList[qIdx].options && editingQuestionsList[qIdx].options[oIdx]) {
+                editingQuestionsList[qIdx].options[oIdx].image_url = val;
+            }
+        }
+
+        function addSubOption(qIdx) {
+            if (!editingQuestionsList[qIdx].options) editingQuestionsList[qIdx].options = [];
+            const keys = ['ก', 'ข', 'ค', 'ง', 'จ', 'ฉ', 'ช'];
+            const nextKey = keys[editingQuestionsList[qIdx].options.length] || 'ซ';
+            editingQuestionsList[qIdx].options.push({ key: nextKey, text: '' });
+            renderSubQuestionsUI();
+        }
+
+        function removeSubOption(qIdx, oIdx) {
+            if (editingQuestionsList[qIdx].options) {
+                editingQuestionsList[qIdx].options.splice(oIdx, 1);
+                renderSubQuestionsUI();
+            }
+        }
+
+        function insertRichTextFormat(qIdx, wrapperOpen, wrapperClose) {
+            const textarea = document.getElementById(`q-textarea-${qIdx}`);
             if (!textarea) return;
             const start = textarea.selectionStart;
             const end = textarea.selectionEnd;
             const text = textarea.value;
-            const selectedText = text.substring(start, end);
-            const replacement = openTag + selectedText + closeTag;
-            textarea.value = text.substring(0, start) + replacement + text.substring(end);
-            textarea.focus();
-            textarea.setSelectionRange(start + openTag.length, end + openTag.length);
+            const selectedText = text.substring(start, end) || 'ข้อความ';
+            textarea.value = text.substring(0, start) + wrapperOpen + selectedText + wrapperClose + text.substring(end);
             editingQuestionsList[qIdx].question_text = textarea.value;
         }
 
-        function setQAlignment(qIdx, alignClass) {
-            editingQuestionsList[qIdx].alignment = alignClass;
-            refreshSubQuestionsUI();
-        }
-
-        function updateSubOptText(qIdx, oIdx, val) {
-            editingQuestionsList[qIdx].options[oIdx].text = val;
-        }
-
-        function updateSubOptImage(qIdx, oIdx, val) {
-            editingQuestionsList[qIdx].options[oIdx].image_url = val;
-        }
-
-        function removeSubOption(qIdx, oIdx) {
-            editingQuestionsList[qIdx].options.splice(oIdx, 1);
-            refreshSubQuestionsUI();
-        }
-
-        async function uploadQuestionAsset(qIdx, type, fileInput) {
-            if (!fileInput.files || fileInput.files.length === 0) return;
+        async function uploadQuestionAsset(qIdx, assetType, fileInput) {
+            if (!fileInput.files || fileInput.files.length === 0 || !supabaseClient) return;
             const file = fileInput.files[0];
             try {
                 const ext = file.name.split('.').pop();
-                const fileName = `question_${type}_${Date.now()}.${ext}`;
-                const { error: uploadError } = await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
-                if (uploadError) throw uploadError;
+                const fileName = `q_${assetType}_${Date.now()}.${ext}`;
+                await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
                 const { data: urlData } = supabaseClient.storage.from('exam-assets').getPublicUrl(fileName);
-                
-                if (type === 'image') {
-                    editingQuestionsList[qIdx].question_image_url = urlData.publicUrl;
+                const publicUrl = urlData.publicUrl;
+
+                if (assetType === 'image') {
+                    editingQuestionsList[qIdx].question_image_url = publicUrl;
+                    document.getElementById(`q-img-input-${qIdx}`).value = publicUrl;
                 } else {
-                    editingQuestionsList[qIdx].audio_file_name = urlData.publicUrl;
+                    editingQuestionsList[qIdx].audio_file_name = publicUrl;
+                    document.getElementById(`q-aud-input-${qIdx}`).value = publicUrl;
                 }
-                refreshSubQuestionsUI();
             } catch (err) {
-                alert('อัปโหลดไฟล์ไม่สำเร็จ: ' + err.message);
+                alert('อัปโหลดไม่สำเร็จ: ' + err.message);
             }
         }
 
         async function uploadOptionImage(qIdx, oIdx, fileInput) {
-            if (!fileInput.files || fileInput.files.length === 0) return;
+            if (!fileInput.files || fileInput.files.length === 0 || !supabaseClient) return;
             const file = fileInput.files[0];
             try {
                 const ext = file.name.split('.').pop();
-                const fileName = `option_img_${Date.now()}.${ext}`;
-                const { error: uploadError } = await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
-                if (uploadError) throw uploadError;
+                const fileName = `opt_img_${Date.now()}.${ext}`;
+                await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
                 const { data: urlData } = supabaseClient.storage.from('exam-assets').getPublicUrl(fileName);
-                editingQuestionsList[qIdx].options[oIdx].image_url = urlData.publicUrl;
-                refreshSubQuestionsUI();
+                const publicUrl = urlData.publicUrl;
+
+                editingQuestionsList[qIdx].options[oIdx].image_url = publicUrl;
+                document.getElementById(`opt-img-input-${qIdx}-${oIdx}`).value = publicUrl;
             } catch (err) {
                 alert('อัปโหลดรูปตัวเลือกไม่สำเร็จ: ' + err.message);
             }
         }
 
-        function refreshSubQuestionsUI() {
-            const container = document.getElementById('sub-questions-container');
-            if (container) {
-                container.innerHTML = renderSubQuestionsListHtml();
-                const realCount = editingQuestionsList.filter(q => q.item_type !== 'section' && q.item_type !== 'instruction').length;
-                const countLabel = document.getElementById('sub-q-count');
-                if (countLabel) countLabel.textContent = realCount;
-                if (typeof lucide !== 'undefined') lucide.createIcons();
-            }
-        }
+        async function saveExamSetData() {
+            const title = document.getElementById('exam-title-input').value.trim();
+            const description = document.getElementById('exam-desc-input').value.trim();
+            const grade_level = document.getElementById('exam-level-select').value;
+            const time = parseInt(document.getElementById('exam-time-input').value) || 90;
+            const tagsArr = document.getElementById('exam-tags-string-input').value.split(',').map(t => t.trim()).filter(Boolean);
 
-        async function saveSubExamHeader() {
-            const title = document.getElementById('sub-exam-title').value.trim();
-            const grade_level = document.getElementById('sub-exam-level').value;
-            const time = parseInt(document.getElementById('sub-exam-time').value) || 30;
-            const description = document.getElementById('sub-exam-desc').value.trim();
-            const tagsInput = document.getElementById('sub-exam-tags-input').value.trim();
-            const feedback = document.getElementById('sub-feedback');
-
-            const selectedTags = tagsInput ? tagsInput.split(',').map(t => {
-                const clean = t.trim();
-                return clean.startsWith('#') ? clean : '#' + clean;
-            }).filter(t => t.length > 1) : [];
-
-            if (editingExamSetId === 'mock-demo-set-001' || !supabaseClient) {
+            if (!title) {
+                alert('กรุณากรอกชื่อชุดข้อสอบ');
                 return;
             }
 
             try {
-                const { error } = await supabaseClient.from('exam_sets').update({ title, grade_level, time, description, tags: selectedTags }).eq('id', editingExamSetId);
-                if (error) throw error;
-                if (feedback) {
-                    feedback.textContent = 'บันทึก Header & Tags สำเร็จ!';
-                    feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-emerald-50 text-emerald-700';
-                    feedback.classList.remove('hidden');
-                    setTimeout(() => feedback.classList.add('hidden'), 2000);
-                }
-            } catch (err) {
-                alert('บันทึก Header ไม่สำเร็จ: ' + err.message);
-            }
-        }
+                const { error: setErr } = await supabaseClient
+                    .from('exam_sets')
+                    .update({ title, description, grade_level, time, tags: tagsArr })
+                    .eq('id', examSetId);
 
-        async function saveAllSubChanges() {
-            const feedback = document.getElementById('sub-feedback');
-            if (editingExamSetId === 'mock-demo-set-001' || !supabaseClient) {
-                window.location.href = 'developer_dashboard.html';
-                return;
-            }
+                if (setErr) throw setErr;
 
-            try {
-                // 1. ลบคำถามเก่าทั้งหมดของชุดข้อสอบนี้ก่อน
-                const { error: delError } = await supabaseClient.from('questions').delete().eq('exam_set_id', editingExamSetId);
-                if (delError) {
-                    console.error('Delete old questions error:', delError);
-                    throw new Error('ไม่สามารถลบข้อมูลคำถามเก่าได้: ' + delError.message);
-                }
+                await supabaseClient.from('questions').delete().eq('exam_set_id', examSetId);
 
-                let currentSectionName = 'ตอนที่ 1';
-                const nowTimestamp = new Date().toISOString();
-
-                // 2. วนลูป Insert คำถามใหม่ทีละข้อ
+                let currentSectionTitle = 'ตอนที่ 1';
                 for (let i = 0; i < editingQuestionsList.length; i++) {
                     const q = editingQuestionsList[i];
-                    if (q.item_type === 'section') {
-                        currentSectionName = q.question_text?.trim() || currentSectionName;
+                    if (q.question_type === 'section') {
+                        currentSectionTitle = q.section_title || q.question_text || 'ตอนที่ 1';
                     }
-                    if (!q.question_text || !q.question_text.trim()) continue;
 
-                    const isSection = q.item_type === 'section';
-                    const isInstruction = q.item_type === 'instruction';
-                    const isQuestion = !isSection && !isInstruction;
-                    const qType = isQuestion ? (q.question_type || 'multiple') : (isSection ? 'section' : 'instruction');
-
-                    const rawTagsInput = q.question_tags_input || '';
-                    const tagsStringValue = rawTagsInput.trim();
-
-                    const payload = {
-                        exam_set_id: editingExamSetId,
-                        question_type: qType,
-                        section_title: isSection ? currentSectionName : (q.section_title || currentSectionName),
+                    const questionPayload = {
+                        exam_set_id: examSetId,
+                        question_type: q.question_type || 'multiple',
+                        section_title: currentSectionTitle,
                         order_index: i + 1,
-                        question_text: q.question_text,
-                        question_tags: tagsStringValue,
-                        score: isQuestion ? (parseFloat(q.score) || 1.0) : 0,
+                        question_text: q.question_text || '',
+                        question_description: q.question_description || '',
+                        question_tags: Array.isArray(q.question_tags) ? q.question_tags.join(', ') : (q.question_tags || ''),
+                        score: parseFloat(q.score) || 2.5,
                         alignment: q.alignment || 'text-left',
-                        options: (isQuestion && qType === 'multiple') ? q.options : [],
-                        correct_answer: isQuestion ? (q.correct_answer || '') : null,
-                        created_at: nowTimestamp
+                        options: q.options || [],
+                        correct_answer: q.correct_answer || '',
+                        question_image_url: q.question_image_url || null,
+                        audio_file_name: q.audio_file_name || null
                     };
 
-                    const { error: insertErr } = await supabaseClient.from('questions').insert([payload]);
-                    if (insertErr) {
-                        console.error(`Insert question ${i + 1} error:`, insertErr);
-                        throw new Error(`ข้อที่ ${i + 1} บันทึกไม่สำเร็จ: ${insertErr.message}`);
-                    }
+                    const { error: qInsertErr } = await supabaseClient.from('questions').insert([questionPayload]);
+                    if (qInsertErr) throw qInsertErr;
                 }
 
-                alert('บันทึกคำถามทั้งหมดลงตาราง Supabase สำเร็จเรียบร้อยแล้ว!');
+                alert('บันทึกการแก้ไขทั้งหมดลง Supabase สำเร็จ!');
                 window.location.href = 'developer_dashboard.html';
             } catch (err) {
-                console.error('Save error:', err);
                 alert('เกิดข้อผิดพลาดในการบันทึก: ' + err.message);
-                if (feedback) {
-                    feedback.textContent = 'บันทึกไม่สำเร็จ: ' + err.message;
-                    feedback.className = 'p-3 rounded-xl text-xs font-medium text-center bg-rose-50 text-rose-700';
-                    feedback.classList.remove('hidden');
-                }
             }
         }
     </script>
