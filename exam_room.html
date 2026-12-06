@@ -422,12 +422,36 @@
             let html = `
                 <div class="space-y-4">
                     ${currentSectionTitle ? `<div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-900">📑 ${currentSectionTitle}</div>` : ''}
-                    <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+                    
+                    ${isIns && item.question_image_url ? `
+                        <div class="my-3">
+                            <img src="${item.question_image_url}" alt="Passage Image" class="max-h-72 rounded-2xl border border-amber-200 shadow-sm object-contain mx-auto" onerror="this.style.display='none'">
+                        </div>
+                    ` : ''}
+
+                    <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed ${item.alignment || 'text-left'}">
                         ${formatRichText(item.question_text || '')}
                     </div>
             `;
 
             if (!isSec && !isIns) {
+                if (item.question_image_url) {
+                    html += `
+                        <div class="my-3 text-center">
+                            <img src="${item.question_image_url}" alt="Question Image" class="max-h-72 rounded-2xl border border-sky-200 shadow-md object-contain mx-auto" onerror="this.style.display='none'">
+                        </div>
+                    `;
+                }
+
+                if (item.audio_file_name) {
+                    html += `
+                        <div class="my-3 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 flex items-center gap-3">
+                            <span class="text-xs font-bold text-amber-800 dark:text-amber-300">🔊 เสียงประกอบโจทย์:</span>
+                            <audio controls src="${item.audio_file_name}" class="w-full h-9"></audio>
+                        </div>
+                    `;
+                }
+
                 if (isFill) {
                     html += `
                         <div class="space-y-3 pt-3">
@@ -442,7 +466,10 @@
                             ${opts.map(opt => `
                                 <button type="button" onclick="saveAnswerAndRefresh(${currentQuestionIndex}, '${opt.key}')" class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 cursor-pointer ${currentAns === opt.key ? 'border-sky-500 bg-sky-50 dark:bg-cyan-950 ring-2 ring-sky-500/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'}">
                                     <span class="w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 ${currentAns === opt.key ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${opt.key}</span>
-                                    <span class="text-sm font-medium text-slate-800 dark:text-slate-200">${opt.text || ''}</span>
+                                    <div class="flex-1 space-y-1">
+                                        ${opt.text ? `<span class="text-sm font-medium text-slate-800 dark:text-slate-200">${opt.text}</span>` : ''}
+                                        ${opt.image_url ? `<div><img src="${opt.image_url}" alt="Option Image" class="max-h-36 rounded-xl border object-contain mt-1" onerror="this.style.display='none'"></div>` : ''}
+                                    </div>
                                 </button>
                             `).join('')}
                         </div>
