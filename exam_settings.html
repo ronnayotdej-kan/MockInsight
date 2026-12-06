@@ -720,7 +720,10 @@
             try {
                 // 1. ลบคำถามเก่าทั้งหมดของชุดข้อสอบนี้ก่อน
                 const { error: delError } = await supabaseClient.from('questions').delete().eq('exam_set_id', editingExamSetId);
-                if (delError) throw delError;
+                if (delError) {
+                    console.error('Delete old questions error:', delError);
+                    throw new Error('ไม่สามารถลบข้อมูลคำถามเก่าได้: ' + delError.message);
+                }
 
                 let currentSectionName = 'ตอนที่ 1';
                 const nowTimestamp = new Date().toISOString();
@@ -758,6 +761,7 @@
 
                     const { error: insertErr } = await supabaseClient.from('questions').insert([payload]);
                     if (insertErr) {
+                        console.error(`Insert question ${i + 1} error:`, insertErr);
                         throw new Error(`ข้อที่ ${i + 1} บันทึกไม่สำเร็จ: ${insertErr.message}`);
                     }
                 }
