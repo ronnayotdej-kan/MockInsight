@@ -153,7 +153,6 @@
                         section_title: 'ตอนที่ 1: ทั่วไป',
                         order_index: 1,
                         question_text: 'ตัวอย่างโจทย์คำถาม',
-                        question_description: 'general',
                         question_tags: 'general',
                         score: 1.0,
                         options: [{key:'ก', text:'ตัวเลือก ก'}, {key:'ข', text:'ตัวเลือก ข'}],
@@ -185,7 +184,6 @@
                     exam_set_id: 'mock-demo-set-001',
                     question_type: 'multiple',
                     question_text: 'จงหาพื้นที่ของวงกลมที่มีรัศมี 7 เซนติเมตร',
-                    question_description: 'geometry',
                     question_tags: 'geometry',
                     score: 2.5,
                     alignment: 'text-left',
@@ -235,15 +233,12 @@
                     tagsStr = q.question_tags;
                 } else if (Array.isArray(q.question_tags)) {
                     tagsStr = q.question_tags.join(', ');
-                } else if (q.question_description) {
-                    tagsStr = q.question_description;
                 }
 
                 return {
                     ...q,
                     item_type: isSecOrIns ? qType : 'question',
                     question_type: isSecOrIns ? 'multiple' : qType,
-                    question_description: q.question_description || '',
                     question_tags_input: tagsStr,
                     section_title: q.section_title || 'ตอนที่ 1',
                     score: q.score !== undefined ? q.score : 1.0,
@@ -359,7 +354,6 @@
                 question_type: qType,
                 section_title: currentSec,
                 question_text: 'โจทย์คำถามใหม่',
-                question_description: 'geometry',
                 question_tags_input: 'geometry',
                 score: 1.0,
                 alignment: 'text-left',
@@ -750,7 +744,6 @@
                         section_title: isSection ? currentSectionName : (q.section_title || currentSectionName),
                         order_index: i + 1,
                         question_text: q.question_text,
-                        question_description: tagsStringValue.split(',')[0]?.trim() || '',
                         question_tags: tagsStringValue,
                         score: isQuestion ? (parseFloat(q.score) || 1.0) : 0,
                         alignment: q.alignment || 'text-left',
