@@ -389,6 +389,7 @@
             const item = examItemsList[currentQuestionIndex] || examItemsList[0];
             const isSec = item.question_type === 'section';
             const isIns = item.question_type === 'instruction';
+            const isFill = item.question_type === 'fill';
 
             document.getElementById('btn-prev-question').classList.toggle('hidden', currentQuestionIndex === 0);
             document.getElementById('btn-next-question').classList.toggle('hidden', currentQuestionIndex === examItemsList.length - 1);
@@ -413,16 +414,26 @@
             `;
 
             if (!isSec && !isIns) {
-                html += `
-                    <div class="space-y-3 pt-2">
-                        ${opts.map(opt => `
-                            <button type="button" onclick="saveAnswerAndRefresh(${currentQuestionIndex}, '${opt.key}')" class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 cursor-pointer ${currentAns === opt.key ? 'border-sky-500 bg-sky-50 dark:bg-cyan-950 ring-2 ring-sky-500/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'}">
-                                <span class="w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 ${currentAns === opt.key ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${opt.key}</span>
-                                <span class="text-sm font-medium text-slate-800 dark:text-slate-200">${opt.text || ''}</span>
-                            </button>
-                        `).join('')}
-                    </div>
-                `;
+                if (isFill) {
+                    html += `
+                        <div class="space-y-3 pt-3">
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">พิมพ์คำตอบของคุณ (Fill in the blank):</label>
+                            <input type="text" value="${currentAns}" oninput="saveAnswerAndRefresh(${currentQuestionIndex}, this.value)" 
+                                placeholder="พิมพ์คำตอบที่นี่..." class="w-full px-4 py-3 rounded-2xl border border-sky-300 dark:border-cyan-700 bg-slate-50 dark:bg-slate-950 text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="space-y-3 pt-2">
+                            ${opts.map(opt => `
+                                <button type="button" onclick="saveAnswerAndRefresh(${currentQuestionIndex}, '${opt.key}')" class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 cursor-pointer ${currentAns === opt.key ? 'border-sky-500 bg-sky-50 dark:bg-cyan-950 ring-2 ring-sky-500/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'}">
+                                    <span class="w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 ${currentAns === opt.key ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${opt.key}</span>
+                                    <span class="text-sm font-medium text-slate-800 dark:text-slate-200">${opt.text || ''}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                }
             }
 
             html += `</div>`;
