@@ -186,8 +186,10 @@
             const rawId = urlParams.get('id');
             const action = urlParams.get('action');
 
-            // ตรวจสอบว่าเป็นโหมดสร้างข้อสอบใหม่ หรือไม่มี id ที่เป็น UUID
-            if (action === 'new' || !rawId || rawId === 'mock-set-001' || !supabaseClient) {
+            // ตรวจสอบรูปแบบ UUID
+            const isUuid = rawId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawId);
+
+            if (action === 'new' || !isUuid || !supabaseClient) {
                 initNewExamBuilder();
                 return;
             }
@@ -571,15 +573,21 @@
             }
 
             try {
-                let targetExamSetId = examSetId;
+                // ตรวจสอบว่า examSetId เป็น UUID จริงเท่านั้น
+                const isValidUuid = examSetId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(examSetId);
+                let targetExamSetId = isValidUuid ? examSetId : null;
 
-                // ตรวจสอบว่าเป็น UUID ที่ถูกต้องหรือไม่ ถ้าไม่ใช่ (เช่น สร้างใหม่) ให้ใช้ .insert()
-                const isValidUuid = targetExamSetId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetExamSetId);
-
-                if (!isValidUuid) {
+                if (!targetExamSetId) {
                     const { data: insertedSet, error: insertErr } = await supabaseClient
                         .from('exam_sets')
-                        .insert([{ title, description, grade_level, time, tags: tagsArr, created_by: currentDevEmail }])
+                        .insert([{
+                            title: title,
+                            description: description,
+                            grade_level: grade_level,
+                            time: time,
+                            tags: tagsArr,
+                            created_by: currentDevEmail
+                        }])
                         .select()
                         .single();
 
@@ -589,7 +597,13 @@
                 } else {
                     const { error: setErr } = await supabaseClient
                         .from('exam_sets')
-                        .update({ title, description, grade_level, time, tags: tagsArr })
+                        .update({
+                            title: title,
+                            description: description,
+                            grade_level: grade_level,
+                            time: time,
+                            tags: tagsArr
+                        })
                         .eq('id', targetExamSetId);
 
                     if (setErr) throw setErr;
@@ -603,6 +617,7 @@
                         currentSectionTitle = q.section_title || q.question_text || 'ตอนที่ 1';
                     }
 
+                    // ไม่ส่ง field `id` ของคำถามจำลอง (เช่น q_...) เข้าไปในตาราง questions เพื่อให้ Supabase สร้าง UUID ให้อัตโนมัติ
                     const questionPayload = {
                         exam_set_id: targetExamSetId,
                         question_type: q.question_type || 'multiple',
