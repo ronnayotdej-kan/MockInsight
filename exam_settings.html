@@ -230,9 +230,8 @@
             document.getElementById('exam-time-input').value = '60';
             document.getElementById('exam-tags-string-input').value = '';
 
-            editingQuestionsList = [
-                { question_type: 'section', section_title: 'ตอนที่ 1: คำถามทั่วไป', question_text: 'ตอนที่ 1: คำถามทั่วไป' }
-            ];
+            // เริ่มต้นเป็นหน้าว่างเปล่าโดยไม่มีข้อมูลสร้างไว้ล่วงหน้า
+            editingQuestionsList = [];
             renderSubQuestionsUI();
         }
 
@@ -247,7 +246,8 @@
             document.getElementById('total-questions-title-count').innerHTML = `<i data-lucide="help-circle" class="w-5 h-5 text-sky-600"></i><span>รายการคำถามทั้งหมด ( ${validQCount} ข้อ )</span>`;
 
             if (editingQuestionsList.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">ยังไม่มีคำถามในชุดนี้</div>`;
+                container.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">ยังไม่มีรายการคำถาม กดปุ่ม "+ เพิ่มตอน", "+ เพิ่มข้อความ", "+ เลือกตอบ" หรือ "+ เติมคำตอบ" ด้านบนเพื่อเริ่มต้น</div>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
                 return;
             }
 
@@ -285,14 +285,19 @@
                                 </div>
                                 <button type="button" onclick="removeQuestionItem(${qIdx})" class="text-xs font-bold text-rose-600 hover:text-rose-700 cursor-pointer">ลบข้อความนี้</button>
                             </div>
-                            <textarea rows="3" oninput="updateSubQField(${qIdx}, 'question_text', this.value)" placeholder="พิมพ์ข้อความ Passage..." class="w-full px-4 py-3 rounded-2xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs font-medium outline-none text-slate-900 dark:text-white">${q.question_text || ''}</textarea>
-                            
-                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-amber-900 dark:text-amber-300">เนื้อหาข้อความชี้แจง / บทความ (Passage Text)</label>
+                                <textarea rows="3" oninput="updateSubQField(${qIdx}, 'question_text', this.value)" placeholder="พิมพ์ข้อความคำชี้แจงหรือบทความประกอบข้อสอบ..." class="w-full px-4 py-3 rounded-2xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs font-medium outline-none text-slate-900 dark:text-white">${q.question_text || ''}</textarea>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 space-y-2">
                                 <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">🖼️ รูปภาพประกอบ Passage (Bucket: exam-assets)</label>
                                 <div class="flex items-center gap-2">
                                     <input type="file" accept="image/*" id="passage-img-${qIdx}" class="hidden" onchange="uploadPassageAsset(${qIdx}, this)">
-                                    <label for="passage-img-${qIdx}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white cursor-pointer hover:bg-amber-700">เลือกจากคอม</label>
-                                    <input type="text" id="passage-img-input-${qIdx}" value="${q.question_image_url || ''}" oninput="updateSubQField(${qIdx}, 'question_image_url', this.value)" placeholder="URL รูปภาพ Passage..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none bg-slate-50 dark:bg-slate-950">
+                                    <button type="button" onclick="document.getElementById('passage-img-${qIdx}').click()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white cursor-pointer hover:bg-amber-700 shrink-0">เลือกจากคอม</button>
+                                    <input type="text" id="passage-img-input-${qIdx}" value="${q.question_image_url || ''}" oninput="updateSubQField(${qIdx}, 'question_image_url', this.value); updateImagePreview('passage-preview-${qIdx}', this.value);" placeholder="URL รูปภาพ Passage..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none bg-slate-50 dark:bg-slate-950">
+                                </div>
+                                <div id="passage-preview-box-${qIdx}" class="${q.question_image_url ? '' : 'hidden'} pt-1">
+                                    <img id="passage-preview-${qIdx}" src="${q.question_image_url || ''}" alt="Passage Preview" class="max-h-32 rounded-xl border border-amber-200 object-contain" onerror="this.parentElement.classList.add('hidden')">
                                 </div>
                             </div>
                         </div>
@@ -300,7 +305,7 @@
                 }
 
                 const opts = Array.isArray(q.options) ? q.options : [{key:'ก', text:''}, {key:'ข', text:''}, {key:'ค', text:''}, {key:'ง', text:''}];
-                const qIdDisplay = q.id || 'q_uuid_placeholder';
+                const qIdDisplay = q.id ? q.id : 'สร้างอัตโนมัติเมื่อบันทึก';
                 const align = q.alignment || 'text-left';
 
                 let answerSelectorHtml = '';
@@ -335,8 +340,11 @@
                                         </div>
                                         <div class="flex items-center gap-2 pl-10">
                                             <input type="file" accept="image/*" id="opt-img-${qIdx}-${oIdx}" class="hidden" onchange="uploadOptionImage(${qIdx}, ${oIdx}, this)">
-                                            <label for="opt-img-${qIdx}-${oIdx}" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-sky-50 dark:bg-cyan-950 text-sky-700 border border-sky-200 cursor-pointer">🖼️ อัปโหลดรูปชอยส์</label>
-                                            <input type="text" id="opt-img-input-${qIdx}-${oIdx}" value="${opt.image_url || ''}" oninput="updateSubOptImage(${qIdx}, ${oIdx}, this.value)" placeholder="ลิงก์รูปภาพตัวเลือก (Image URL)..." class="flex-1 px-3 py-1 rounded-lg border border-slate-200 text-[11px] outline-none bg-slate-50 dark:bg-slate-950">
+                                            <button type="button" onclick="document.getElementById('opt-img-${qIdx}-${oIdx}').click()" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-sky-50 dark:bg-cyan-950 text-sky-700 border border-sky-200 cursor-pointer shrink-0">🖼️ อัปโหลดรูปชอยส์</button>
+                                            <input type="text" id="opt-img-input-${qIdx}-${oIdx}" value="${opt.image_url || ''}" oninput="updateSubOptImage(${qIdx}, ${oIdx}, this.value); updateImagePreview('opt-preview-${qIdx}-${oIdx}', this.value);" placeholder="ลิงก์รูปภาพตัวเลือก (Image URL)..." class="flex-1 px-3 py-1 rounded-lg border border-slate-200 text-[11px] outline-none bg-slate-50 dark:bg-slate-950">
+                                        </div>
+                                        <div id="opt-preview-box-${qIdx}-${oIdx}" class="${opt.image_url ? '' : 'hidden'} pl-10 pt-1">
+                                            <img id="opt-preview-${qIdx}-${oIdx}" src="${opt.image_url || ''}" alt="Option Preview" class="max-h-24 rounded-lg border border-slate-200 object-contain" onerror="this.parentElement.classList.add('hidden')">
                                         </div>
                                     </div>
                                 `).join('')}
@@ -388,19 +396,22 @@
 
                         <!-- Image & Audio Upload -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                                 <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">🖼️ รูปภาพโจทย์ (Bucket: exam-assets)</label>
                                 <div class="flex items-center gap-2">
                                     <input type="file" accept="image/*" id="q-img-${qIdx}" class="hidden" onchange="uploadQuestionAsset(${qIdx}, 'image', this)">
-                                    <label for="q-img-${qIdx}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white cursor-pointer hover:bg-sky-700">เลือกจากคอม</label>
-                                    <input type="text" id="q-img-input-${qIdx}" value="${q.question_image_url || ''}" oninput="updateSubQField(${qIdx}, 'question_image_url', this.value)" placeholder="URL..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none bg-slate-50 dark:bg-slate-950">
+                                    <button type="button" onclick="document.getElementById('q-img-${qIdx}').click()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white cursor-pointer hover:bg-sky-700 shrink-0">เลือกจากคอม</button>
+                                    <input type="text" id="q-img-input-${qIdx}" value="${q.question_image_url || ''}" oninput="updateSubQField(${qIdx}, 'question_image_url', this.value); updateImagePreview('q-preview-${qIdx}', this.value);" placeholder="URL..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none bg-slate-50 dark:bg-slate-950">
+                                </div>
+                                <div id="q-preview-box-${qIdx}" class="${q.question_image_url ? '' : 'hidden'} pt-1">
+                                    <img id="q-preview-${qIdx}" src="${q.question_image_url || ''}" alt="Question Preview" class="max-h-32 rounded-xl border border-sky-200 object-contain" onerror="this.parentElement.classList.add('hidden')">
                                 </div>
                             </div>
-                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                                 <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">🔊 เสียงโจทย์ (Bucket: exam-assets)</label>
                                 <div class="flex items-center gap-2">
                                     <input type="file" accept="audio/*" id="q-aud-${qIdx}" class="hidden" onchange="uploadQuestionAsset(${qIdx}, 'audio', this)">
-                                    <label for="q-aud-${qIdx}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white cursor-pointer hover:bg-amber-600">เลือกจากคอม</label>
+                                    <button type="button" onclick="document.getElementById('q-aud-${qIdx}').click()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white cursor-pointer hover:bg-amber-600 shrink-0">เลือกจากคอม</button>
                                     <input type="text" id="q-aud-input-${qIdx}" value="${q.audio_file_name || ''}" oninput="updateSubQField(${qIdx}, 'audio_file_name', this.value)" placeholder="URL..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none bg-slate-50 dark:bg-slate-950">
                                 </div>
                             </div>
@@ -425,40 +436,59 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
+        function updateImagePreview(imgId, url) {
+            const imgEl = document.getElementById(imgId);
+            if (!imgEl) return;
+            const boxEl = imgEl.parentElement;
+            if (url && url.trim() !== '') {
+                imgEl.src = url.trim();
+                if (boxEl) boxEl.classList.remove('hidden');
+            } else {
+                imgEl.src = '';
+                if (boxEl) boxEl.classList.add('hidden');
+            }
+        }
+
         async function uploadPassageAsset(qIdx, fileInput) {
             if (!fileInput.files || fileInput.files.length === 0 || !supabaseClient) return;
             const file = fileInput.files[0];
+            showToastMessage('กำลังอัปโหลดรูปภาพ Passage...', 'success');
             try {
                 const ext = file.name.split('.').pop();
-                const fileName = `passage_img_${Date.now()}.${ext}`;
-                await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
+                const fileName = `passage_img_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
+                const { error: uploadErr } = await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
+                if (uploadErr) throw uploadErr;
+
                 const { data: urlData } = supabaseClient.storage.from('exam-assets').getPublicUrl(fileName);
                 const publicUrl = urlData.publicUrl;
 
                 editingQuestionsList[qIdx].question_image_url = publicUrl;
                 document.getElementById(`passage-img-input-${qIdx}`).value = publicUrl;
+                updateImagePreview(`passage-preview-${qIdx}`, publicUrl);
+                showToastMessage('อัปโหลดรูปภาพ Passage สำเร็จ!', 'success');
             } catch (err) {
-                alert('อัปโหลดรูปภาพ Passage ไม่สำเร็จ: ' + err.message);
+                showToastMessage('อัปโหลดรูปภาพ Passage ไม่สำเร็จ: ' + err.message, 'error');
+            } finally {
+                fileInput.value = '';
             }
         }
 
         function addNewQuestionItem(type) {
             if (type === 'section') {
-                editingQuestionsList.push({ question_type: 'section', section_title: 'ตอนใหม่', question_text: 'ตอนใหม่' });
+                editingQuestionsList.push({ question_type: 'section', section_title: '', question_text: '' });
             } else if (type === 'instruction') {
-                editingQuestionsList.push({ question_type: 'instruction', question_text: 'ข้อความ / Passage...' });
+                editingQuestionsList.push({ question_type: 'instruction', question_text: '', question_image_url: '' });
             } else if (type === 'fill') {
-                editingQuestionsList.push({ question_type: 'fill', question_text: '', score: 1.0, alignment: 'text-left', correct_answer: '', question_tags: [] });
+                editingQuestionsList.push({ question_type: 'fill', question_text: '', score: 1.0, alignment: 'text-left', correct_answer: '', question_tags: '' });
             } else {
                 editingQuestionsList.push({
-                    id: 'q_' + Math.random().toString(36).substring(2, 15),
                     question_type: 'multiple',
                     question_text: '',
                     score: 2.5,
                     alignment: 'text-left',
                     options: [{key:'ก', text:''}, {key:'ข', text:''}, {key:'ค', text:''}, {key:'ง', text:''}],
                     correct_answer: 'ก',
-                    question_tags: []
+                    question_tags: ''
                 });
             }
             renderSubQuestionsUI();
@@ -523,39 +553,53 @@
         async function uploadQuestionAsset(qIdx, assetType, fileInput) {
             if (!fileInput.files || fileInput.files.length === 0 || !supabaseClient) return;
             const file = fileInput.files[0];
+            showToastMessage(`กำลังอัปโหลด${assetType === 'image' ? 'รูปภาพ' : 'ไฟล์เสียง'}โจทย์...`, 'success');
             try {
                 const ext = file.name.split('.').pop();
-                const fileName = `q_${assetType}_${Date.now()}.${ext}`;
-                await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
+                const fileName = `q_${assetType}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
+                const { error: uploadErr } = await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
+                if (uploadErr) throw uploadErr;
+
                 const { data: urlData } = supabaseClient.storage.from('exam-assets').getPublicUrl(fileName);
                 const publicUrl = urlData.publicUrl;
 
                 if (assetType === 'image') {
                     editingQuestionsList[qIdx].question_image_url = publicUrl;
                     document.getElementById(`q-img-input-${qIdx}`).value = publicUrl;
+                    updateImagePreview(`q-preview-${qIdx}`, publicUrl);
                 } else {
                     editingQuestionsList[qIdx].audio_file_name = publicUrl;
                     document.getElementById(`q-aud-input-${qIdx}`).value = publicUrl;
                 }
+                showToastMessage('อัปโหลดไฟล์สำเร็จ!', 'success');
             } catch (err) {
-                alert('อัปโหลดไม่สำเร็จ: ' + err.message);
+                showToastMessage('อัปโหลดไม่สำเร็จ: ' + err.message, 'error');
+            } finally {
+                fileInput.value = '';
             }
         }
 
         async function uploadOptionImage(qIdx, oIdx, fileInput) {
             if (!fileInput.files || fileInput.files.length === 0 || !supabaseClient) return;
             const file = fileInput.files[0];
+            showToastMessage('กำลังอัปโหลดรูปตัวเลือก...', 'success');
             try {
                 const ext = file.name.split('.').pop();
-                const fileName = `opt_img_${Date.now()}.${ext}`;
-                await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
+                const fileName = `opt_img_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
+                const { error: uploadErr } = await supabaseClient.storage.from('exam-assets').upload(fileName, file, { upsert: true });
+                if (uploadErr) throw uploadErr;
+
                 const { data: urlData } = supabaseClient.storage.from('exam-assets').getPublicUrl(fileName);
                 const publicUrl = urlData.publicUrl;
 
                 editingQuestionsList[qIdx].options[oIdx].image_url = publicUrl;
                 document.getElementById(`opt-img-input-${qIdx}-${oIdx}`).value = publicUrl;
+                updateImagePreview(`opt-preview-${qIdx}-${oIdx}`, publicUrl);
+                showToastMessage('อัปโหลดรูปตัวเลือกสำเร็จ!', 'success');
             } catch (err) {
-                alert('อัปโหลดรูปตัวเลือกไม่สำเร็จ: ' + err.message);
+                showToastMessage('อัปโหลดรูปตัวเลือกไม่สำเร็จ: ' + err.message, 'error');
+            } finally {
+                fileInput.value = '';
             }
         }
 
