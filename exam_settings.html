@@ -183,12 +183,16 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             const urlParams = new URLSearchParams(window.location.search);
-            examSetId = urlParams.get('id');
+            const rawId = urlParams.get('id');
+            const action = urlParams.get('action');
 
-            if (!examSetId || !supabaseClient) {
-                loadMockBuilderData();
+            // ตรวจสอบว่าเป็นโหมดสร้างข้อสอบใหม่ หรือไม่มี id ที่เป็น UUID
+            if (action === 'new' || !rawId || rawId === 'mock-set-001' || !supabaseClient) {
+                initNewExamBuilder();
                 return;
             }
+
+            examSetId = rawId;
 
             try {
                 const { data: setObj, error: setError } = await supabaseClient.from('exam_sets').select('*').eq('id', examSetId).single();
@@ -209,31 +213,23 @@
                 editingQuestionsList = qList || [];
                 renderSubQuestionsUI();
             } catch (err) {
-                loadMockBuilderData();
+                initNewExamBuilder();
             }
         });
 
-        function loadMockBuilderData() {
-            examSetId = 'mock-set-001';
-            document.getElementById('exam-id-display').textContent = `ID: ${examSetId}`;
-            document.getElementById('exam-main-title-header').textContent = 'ข้อสอบคณิตศาสตร์ Mock';
-            document.getElementById('exam-main-desc-header').textContent = 'คำอธิบายจำลอง';
-            document.getElementById('exam-title-input').value = 'ข้อสอบคณิตศาสตร์ Mock';
+        function initNewExamBuilder() {
+            examSetId = null; // ปล่อยเป็น null เพื่อให้ตอนกดบันทึกทำการ INSERT และให้ Supabase สร้าง UUID ให้อัตโนมัติ
+            document.getElementById('exam-id-display').textContent = 'ID: (สร้างชุดข้อสอบใหม่ - สร้าง UUID อัตโนมัติเมื่อบันทึก)';
+            document.getElementById('exam-main-title-header').textContent = 'สร้างชุดข้อสอบใหม่ (New Exam Set)';
+            document.getElementById('exam-main-desc-header').textContent = 'กรอกรายละเอียดชุดข้อสอบและเพิ่มคำถามด้านล่าง';
+            document.getElementById('exam-title-input').value = '';
+            document.getElementById('exam-desc-input').value = '';
             document.getElementById('exam-level-select').value = 'มัธยมต้น';
-            document.getElementById('exam-time-input').value = '90';
+            document.getElementById('exam-time-input').value = '60';
+            document.getElementById('exam-tags-string-input').value = '';
 
             editingQuestionsList = [
-                { question_type: 'section', section_title: 'ตอนที่ 1: คณิตศาสตร์', question_text: 'ตอนที่ 1: คณิตศาสตร์' },
-                {
-                    id: 'q-mock-1',
-                    question_type: 'multiple',
-                    question_text: 'จงหาค่าของ $\\sqrt{3}$',
-                    score: 2.5,
-                    alignment: 'text-left',
-                    options: [{key:'ก', text:'1.73'}, {key:'ข', text:'1.41'}],
-                    correct_answer: 'ก',
-                    question_tags: ['math']
-                }
+                { question_type: 'section', section_title: 'ตอนที่ 1: คำถามทั่วไป', question_text: 'ตอนที่ 1: คำถามทั่วไป' }
             ];
             renderSubQuestionsUI();
         }
@@ -567,21 +563,38 @@
             const grade_level = document.getElementById('exam-level-select').value;
             const time = parseInt(document.getElementById('exam-time-input').value) || 90;
             const tagsArr = document.getElementById('exam-tags-string-input').value.split(',').map(t => t.trim()).filter(Boolean);
+            const currentDevEmail = localStorage.getItem('mockinsight_current_dev') || 'dev@mockinsight.com';
 
             if (!title) {
-                alert('กรุณากรอกชื่อชุดข้อสอบ');
+                showToastMessage('กรุณากรอกชื่อชุดข้อสอบก่อนบันทึก', 'error');
                 return;
             }
 
             try {
-                const { error: setErr } = await supabaseClient
-                    .from('exam_sets')
-                    .update({ title, description, grade_level, time, tags: tagsArr })
-                    .eq('id', examSetId);
+                let targetExamSetId = examSetId;
 
-                if (setErr) throw setErr;
+                // ตรวจสอบว่าเป็น UUID ที่ถูกต้องหรือไม่ ถ้าไม่ใช่ (เช่น สร้างใหม่) ให้ใช้ .insert()
+                const isValidUuid = targetExamSetId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetExamSetId);
 
-                await supabaseClient.from('questions').delete().eq('exam_set_id', examSetId);
+                if (!isValidUuid) {
+                    const { data: insertedSet, error: insertErr } = await supabaseClient
+                        .from('exam_sets')
+                        .insert([{ title, description, grade_level, time, tags: tagsArr, created_by: currentDevEmail }])
+                        .select()
+                        .single();
+
+                    if (insertErr) throw insertErr;
+                    targetExamSetId = insertedSet.id;
+                    examSetId = targetExamSetId;
+                } else {
+                    const { error: setErr } = await supabaseClient
+                        .from('exam_sets')
+                        .update({ title, description, grade_level, time, tags: tagsArr })
+                        .eq('id', targetExamSetId);
+
+                    if (setErr) throw setErr;
+                    await supabaseClient.from('questions').delete().eq('exam_set_id', targetExamSetId);
+                }
 
                 let currentSectionTitle = 'ตอนที่ 1';
                 for (let i = 0; i < editingQuestionsList.length; i++) {
@@ -591,7 +604,7 @@
                     }
 
                     const questionPayload = {
-                        exam_set_id: examSetId,
+                        exam_set_id: targetExamSetId,
                         question_type: q.question_type || 'multiple',
                         section_title: currentSectionTitle,
                         order_index: i + 1,
@@ -609,11 +622,30 @@
                     if (qInsertErr) throw qInsertErr;
                 }
 
-                alert('บันทึกการแก้ไขทั้งหมดลง Supabase สำเร็จ!');
-                window.location.href = 'developer_dashboard.html';
+                showToastMessage('บันทึกชุดข้อสอบและคำถามทั้งหมดลง Supabase สำเร็จ!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'developer_dashboard.html';
+                }, 1200);
             } catch (err) {
-                alert('เกิดข้อผิดพลาดในการบันทึก: ' + err.message);
+                showToastMessage('เกิดข้อผิดพลาดในการบันทึก: ' + err.message, 'error');
             }
+        }
+
+        function showToastMessage(msg, type = 'success') {
+            let toast = document.getElementById('builder-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'builder-toast';
+                toast.className = 'fixed bottom-6 right-6 z-50 px-6 py-4 rounded-2xl text-xs font-bold shadow-2xl transition-all duration-300';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.className = `fixed bottom-6 right-6 z-50 px-6 py-4 rounded-2xl text-xs font-bold shadow-2xl transition-all duration-300 ${
+                type === 'error' ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
+            }`;
+            setTimeout(() => {
+                if (toast) toast.remove();
+            }, 4000);
         }
     </script>
 </body>
